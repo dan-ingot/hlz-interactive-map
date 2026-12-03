@@ -71,6 +71,8 @@ export function transform(tabs) {
     });
     trips.push({
       id: t.ID, title: t.Title, season: t.Season, days: Number(t.Days), blurb: t.Blurb,
+      // Optional column, e.g. "Families; couples". Blank means the trip suits everyone.
+      audience: t.Audience ?? '',
       image: url(t['Image URL'], where), stops,
     });
   }

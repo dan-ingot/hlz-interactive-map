@@ -40,11 +40,22 @@ const STYLE: StyleSpecification = {
 export type StopState = 'visited' | 'current' | 'upcoming';
 export interface TripFocus { trip: Trip; index: number }
 interface Handlers { onPlace(id: string): void }
+interface Label { marker: Marker; el: HTMLElement; priority: number }
+interface Box { x0: number; y0: number; x1: number; y1: number }
+
+// Where a label may go, in order of preference: [side of the pin, vertical shift in px].
+const PLACEMENTS: ['right' | 'left', number][] = [
+  ['right', 0], ['left', 0], ['right', -20], ['right', 20], ['left', -20], ['left', 20], ['right', -36], ['right', 36], ['left', -36], ['left', 36],
+];
+const PIN_CENTRE = 15; // 4px padding + half of the 22px pin
+const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
 export class TripMap {
   private map: MapLibre;
   private places: Map<string, Place>;
-  private fixed: Marker[] = [];
+  private fixed: Label[] = [];
+  private labelBoxes: Box[] = [];
+  private filter: (p: Place) => boolean = () => true;
   private clustered: Marker[] = [];
   private index = new Supercluster<{ id: string }>({ radius: 52, maxZoom: 12 });
   private focus: TripFocus | null = null;
@@ -56,14 +67,14 @@ export class TripMap {
     const destinations = data.places.filter((p) => p.categoryId === 'destination');
     this.home = bounds(destinations.map((p) => [p.lng, p.lat]));
     this.map = new MapLibre({
-      container, style: STYLE, bounds: this.home, fitBoundsOptions: { padding: pad() },
+      container, style: STYLE, bounds: this.home, fitBoundsOptions: { padding: padding() },
       attributionControl: { compact: true }, cooperativeGestures: true,
-      dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 15, minZoom: 5,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, maxZoom: 15, minZoom: 6.5,
     });
     this.map.touchZoomRotate.disableRotation();
     if (import.meta.env.DEV) (window as unknown as { tripMap: MapLibre }).tripMap = this.map;
     this.map.on('error', (e) => console.error('map error', e.error));
-    this.map.on('moveend', () => this.renderClusters());
+    this.map.on('moveend', () => { this.layoutLabels(); this.renderClusters(); });
     this.map.on('load', () => {
       this.loaded = true;
       // Start with the map credits collapsed to the (i) button; they open on tap.
@@ -80,12 +91,18 @@ export class TripMap {
     this.setRoute(focus?.trip ?? null, 1);
     this.render();
     if (move === 'none') return;
-    if (!focus) this.map.fitBounds(this.home, { padding: pad() });
-    else if (move === 'fit') this.map.fitBounds(bounds(focus.trip.line), { padding: 70 });
+    if (!focus) this.map.fitBounds(this.home, { padding: padding() });
+    else if (move === 'fit') this.map.fitBounds(bounds(focus.trip.line), { padding: padding(70) });
     else {
       const p = this.places.get(focus.trip.stops[focus.index].placeId)!;
       this.map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(this.map.getZoom(), 8.5), duration: 700 });
     }
+  }
+
+  /** Limits which places (other than towns and trip stops) show on the map. */
+  setFilter(filter: (p: Place) => boolean) {
+    this.filter = filter;
+    this.render();
   }
 
   /** Faint route while a trip card is hovered in the list. */
@@ -103,7 +120,7 @@ export class TripMap {
 
   private render() {
     if (!this.loaded) return;
-    this.fixed.forEach((m) => m.remove());
+    this.fixed.forEach((l) => l.marker.remove());
     this.fixed = [];
     const stopIds = new Set(this.focus?.trip.stops.map((s) => s.placeId));
 
@@ -117,32 +134,60 @@ export class TripMap {
         if (place.id === AIRPORT_ID) {
           if (seen.has(place.id) && state !== 'current') return;
           seen.add(place.id);
-          return this.addFixed(place, airportLabel(place, state === 'current'), 'left');
+          return this.addFixed(place, airportLabel(place, state === 'current'), state === 'current' ? 3 : 2);
         }
         n += 1;
-        this.addFixed(place, stopLabel(place, n, state), 'left', state === 'current' ? 3 : 2);
+        this.addFixed(place, stopLabel(place, n, state), state === 'current' ? 3 : 1);
       });
     } else {
       for (const p of this.data.places) {
         if (p.categoryId !== 'destination') continue;
-        this.addFixed(p, p.id === AIRPORT_ID ? airportLabel(p, false) : placeLabel(p), 'left', p.id === AIRPORT_ID ? 2 : 1);
+        this.addFixed(p, p.id === AIRPORT_ID ? airportLabel(p, false) : placeLabel(p), p.id === AIRPORT_ID ? 2 : 1);
       }
     }
 
-    const pois = this.data.places.filter((p) => p.categoryId !== 'destination' && !stopIds.has(p.id));
+    this.layoutLabels();
+    const pois = this.data.places.filter((p) => p.categoryId !== 'destination' && !stopIds.has(p.id) && this.filter(p));
     this.index.load(pois.map((p) => ({
       type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
     })));
     this.renderClusters();
   }
 
-  private addFixed(place: Place, el: HTMLElement, anchor: 'left' | 'center', z = 1) {
+  private addFixed(place: Place, el: HTMLElement, priority: number) {
     el.addEventListener('click', (e) => { e.stopPropagation(); this.handlers.onPlace(place.id); });
-    el.style.zIndex = String(z);
-    // Labels start with a 22px pin inside 4px padding, so the pin's centre sits on the point.
-    const marker = new Marker({ element: el, anchor, offset: anchor === 'left' ? [-15, 0] : [0, 0] })
+    el.style.zIndex = String(priority);
+    const marker = new Marker({ element: el, anchor: 'left', offset: [-PIN_CENTRE, 0] })
       .setLngLat([place.lng, place.lat]).addTo(this.map);
-    this.fixed.push(marker);
+    this.fixed.push({ marker, el, priority });
+  }
+
+  /**
+   * Keeps labels from covering each other. Higher-priority labels (current stop, airport) are placed
+   * first; each later label takes the first free spot: its usual side, the other side, then a little
+   * above or below. The pin stays on the point unless the label has to move up or down.
+   */
+  private layoutLabels() {
+    const placed: Box[] = [];
+    const order = [...this.fixed].sort((a, b) => b.priority - a.priority);
+    for (const label of order) {
+      const p = this.map.project(label.marker.getLngLat());
+      const w = label.el.offsetWidth, h = label.el.offsetHeight;
+      const boxFor = ([side, dy]: [string, number]): Box => {
+        const x0 = side === 'right' ? p.x - PIN_CENTRE : p.x + PIN_CENTRE - w;
+        return { x0, x1: x0 + w, y0: p.y + dy - h / 2, y1: p.y + dy + h / 2 };
+      };
+      const free = PLACEMENTS.find((c) => !placed.some((b) => overlaps(b, boxFor(c))));
+      // With no free spot (only when zoomed far out) a minor label waits until there's room.
+      label.el.hidden = !free && label.priority < 2;
+      if (label.el.hidden) continue;
+      const choice = free ?? PLACEMENTS[0];
+      const [side, dy] = choice;
+      label.el.classList.toggle('flip', side === 'left');
+      label.marker.setOffset(side === 'right' ? [-PIN_CENTRE, dy] : [PIN_CENTRE - w, dy]);
+      placed.push(boxFor(choice));
+    }
+    this.labelBoxes = placed;
   }
 
   private renderClusters() {
@@ -151,8 +196,12 @@ export class TripMap {
     this.clustered = [];
     const b = this.map.getBounds();
     const zoom = Math.floor(this.map.getZoom());
-    const labelPoints = this.fixed.map((m) => this.map.project(m.getLngLat()));
-    for (const f of this.index.getClusters([b.getWest() - 1, b.getSouth() - 1, b.getEast() + 1, b.getNorth() + 1], zoom)) {
+    const occupied = [...this.labelBoxes];
+    const features = this.index.getClusters([b.getWest() - 1, b.getSouth() - 1, b.getEast() + 1, b.getNorth() + 1], zoom);
+    // Biggest clusters first, so they get the best spots.
+    const size = (f: (typeof features)[number]) => (f.properties as { point_count?: number }).point_count ?? 1;
+    features.sort((a, c) => size(c) - size(a));
+    for (const f of features) {
       const [lng, lat] = f.geometry.coordinates;
       const props = f.properties as { cluster?: boolean; cluster_id?: number; point_count?: number; id?: string };
       const el = document.createElement('button');
@@ -174,15 +223,38 @@ export class TripMap {
         el.title = place.name;
         el.addEventListener('click', (e) => { e.stopPropagation(); this.handlers.onPlace(place.id); });
       }
-      // As in the design, a cluster that would sit under a town label moves to the label's left.
+      // A cluster or pin that would cover something moves beside it; as in the design, left first.
       const pt = this.map.project([lng, lat]);
-      const hidden = labelPoints.some((l) => Math.abs(l.x - pt.x) < 30 && Math.abs(l.y - pt.y) < 22);
-      this.clustered.push(new Marker({ element: el, offset: hidden ? [-34, 0] : [0, 0] }).setLngLat([lng, lat]).addTo(this.map));
+      const r = props.cluster ? 27 : 15; // clusters include their 6px halo
+      const box = (dx: number, dy: number): Box => ({ x0: pt.x + dx - r, x1: pt.x + dx + r, y0: pt.y + dy - r, y1: pt.y + dy + r });
+      const hit = occupied.find((b) => overlaps(b, box(0, 0)));
+      let offset: [number, number] = [0, 0];
+      if (hit) {
+        const cy = (hit.y0 + hit.y1) / 2 - pt.y, cx = (hit.x0 + hit.x1) / 2 - pt.x;
+        const beside: [number, number][] = [
+          [hit.x0 - r - 4 - pt.x, cy], [hit.x1 + r + 4 - pt.x, cy], [cx, hit.y0 - r - 4 - pt.y], [cx, hit.y1 + r + 4 - pt.y],
+        ];
+        // Then a step further out in each direction, then diagonals.
+        const step = 2 * r + 4;
+        const options: [number, number][] = [
+          ...beside,
+          [beside[0][0] - step, cy], [beside[1][0] + step, cy], [cx, beside[2][1] - step], [cx, beside[3][1] + step],
+          [beside[0][0], beside[2][1]], [beside[1][0], beside[2][1]], [beside[0][0], beside[3][1]], [beside[1][0], beside[3][1]],
+        ];
+        const free = options.find(([dx, dy]) => !occupied.some((b) => overlaps(b, box(dx, dy))));
+        // Nowhere free (only when zoomed far out): leave it off until the user zooms in.
+        if (!free) continue;
+        offset = free;
+      }
+      occupied.push(box(...offset));
+      this.clustered.push(new Marker({ element: el, offset }).setLngLat([lng, lat]).addTo(this.map));
     }
   }
 }
 
 const pad = () => (window.innerWidth < 768 ? 30 : 60);
+// Extra room at the bottom for the interest chips.
+const padding = (base = pad()) => ({ top: base, left: base, right: base, bottom: base + 40 });
 
 function bounds(points: [number, number][]) {
   const b = new LngLatBounds(points[0], points[0]);

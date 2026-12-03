@@ -122,6 +122,8 @@ button { font: inherit; color: inherit; }
   background: var(--white); color: var(--charcoal);
   font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
 }
+.label[hidden] { display: none; }
+.label.flip { flex-direction: row-reverse; padding: 4px 4px 4px 6px; }
 .label-airport { color: var(--deep-blue); }
 .label-airport.is-current, .label-stop.is-current { box-shadow: 0 0 0 6px var(--tiraki-ring); }
 .label-stop { background: var(--off-white); }
@@ -176,4 +178,32 @@ button { font: inherit; color: inherit; }
   .place-card { gap: 16px; }
   .place-card .photo { height: 140px; }
   .place-card .meta { margin-top: -6px; }
+}
+
+/* ---------- Filters ---------- */
+.filters { display: flex; flex-direction: column; gap: 12px; padding: 0 0 12px; }
+.filter-row { display: flex; flex-direction: column; gap: 6px; }
+.filter-label { margin: 0; font: 700 14px/1 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px; cursor: pointer;
+  border: 1px solid var(--pounamu); border-radius: 1000px; background: var(--white); color: var(--pounamu);
+  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--pounamu); color: var(--off-white); }
+.chip:not([aria-pressed="true"]):hover { background: var(--selected); }
+.no-trips { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; background: var(--white); border: 1px solid var(--light-grey); }
+.no-trips p { margin: 0; }
+
+/* Interest chips sit along the bottom of the map. */
+.interests { position: absolute; left: 32px; right: 60px; bottom: 24px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.interests .chip { pointer-events: auto; border-color: var(--white); padding-left: 4px; }
+.interests .chip:first-child { padding-left: 10px; }
+.interests .chip[aria-pressed="true"] { border-color: var(--pounamu); }
+.interests .chip[aria-pressed="true"] .pin { box-shadow: 0 0 0 2px var(--white); }
+
+@media (max-width: 767px) {
+  .filters { padding-bottom: 8px; }
+  .interests { left: 0; right: 40px; bottom: 8px; padding: 0 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .interests::-webkit-scrollbar { display: none; }
 }

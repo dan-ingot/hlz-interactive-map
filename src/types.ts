@@ -33,6 +33,7 @@ export interface Trip {
   season: string;
   days: number;
   blurb: string;
+  audience: string;
   image: string | null;
   stops: Stop[];
   line: [number, number][];

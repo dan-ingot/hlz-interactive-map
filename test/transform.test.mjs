@@ -47,3 +47,9 @@ test('a wrong tab (missing columns) fails the build', () => {
 test('duplicate IDs fail the build', () => {
   assert.equal(run(`${places}\na,Copy,W,Destination,-37,175,,,Yes,,,`).data, null);
 });
+
+test('trip audience is optional and passed through', () => {
+  assert.equal(run().data.trips[0].audience, '');
+  const withAudience = trips.replace('Publish\n', 'Publish,Audience\n') + ',Families';
+  assert.equal(run(places, withAudience).data.trips[0].audience, 'Families');
+});

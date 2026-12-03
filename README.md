@@ -26,7 +26,7 @@ Run `npm install` once.
 ## Sheet structure
 
 - **Master directory:** one row per place. The columns from ID to Description (on the right) are read by the map; the others are internal.
-- **Trips:** one row per trip.
+- **Trips:** one row per trip. `Audience` is optional (e.g. "Families; couples"); blank means the trip suits everyone.
 - **Stops:** one row per stop, linked by Trip ID and Place ID (the ID column in Master directory).
 
 The old route and navigation tabs are no longer read.
@@ -37,6 +37,8 @@ The old route and navigation tabs are no longer read.
 - A place needs `Latitude` and `Longitude` to appear. `Pin check` says which to verify.
 - `Description` is public. `Description / notes` is internal and not published.
 - `Image URL` and `Booking URL` must start with `https://`; the image link must point at the image file.
+- The "Travelling as" filter reads the `Audience` column: text containing "famil", "couple" or "both" matches; blank matches everyone.
+- Map interest chips are made from the categories in use, so a new category appears as a chip automatically.
 - Keep each column to one kind of value. Google's CSV export can blank odd-one-out cells (e.g. text in a number column).
 
 ## Before launch

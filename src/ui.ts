@@ -2,6 +2,7 @@ import type { Place, Stop, Trip } from './types';
 import { AIRPORT_ID, category, pinHtml } from './categories';
 import { icon } from './icons';
 import { duration, esc, plural } from './format';
+import type { Filters } from './filters';
 
 const tag = (iconName: string, text: string) =>
   `<li class="tag"><span class="tag-icon">${icon(iconName)}</span><span>${esc(text)}</span></li>`;
@@ -17,9 +18,33 @@ function tripTags(trip: Trip) {
   ].join('')}</ul>`;
 }
 
-export function tripList(trips: Trip[]) {
+const chip = (group: string, value: string, text: string, pressed: boolean) =>
+  `<button type="button" class="chip" data-filter="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(text)}</button>`;
+
+function chipRow(label: string, chips: string) {
+  return `<div class="filter-row"><h3 class="filter-label">${label}</h3><div class="chips" role="group" aria-label="${label}">${chips}</div></div>`;
+}
+
+export function tripFilters(all: Trip[], f: Filters) {
+  const days = [...new Set(all.map((t) => t.days))].sort((a, b) => a - b);
+  const seasons = [...new Set(all.map((t) => t.season).filter(Boolean))];
+  return `<section class="filters" aria-label="Filter trips">
+    ${chipRow('Trip length', chip('days', '', 'Any', f.days == null) + days.map((d) => chip('days', String(d), plural(d, 'day'), f.days === d)).join(''))}
+    ${chipRow('Season', chip('season', '', 'Any', f.season == null) + seasons.map((s) => chip('season', s, s, f.season === s)).join(''))}
+    ${chipRow('Travelling as', chip('audience', 'any', 'Anyone', f.audience === 'any') + chip('audience', 'families', 'Family', f.audience === 'families') + chip('audience', 'couples', 'Couple', f.audience === 'couples'))}
+  </section>`;
+}
+
+export function interestBar(options: { label: string; id: string }[], selected: Set<string>) {
+  return `<button type="button" class="chip chip-map" data-interest="" aria-pressed="${selected.size === 0}">All</button>`
+    + options.map((o) => `<button type="button" class="chip chip-map" data-interest="${esc(o.label)}" aria-pressed="${selected.has(o.label)}">${pinHtml(o.id, 18)}<span>${esc(o.label)}</span></button>`).join('');
+}
+
+export function tripList(trips: Trip[], all: Trip[], f: Filters) {
   return `<div class="trip-list">
     <h2 class="list-heading">Start with an itinerary</h2>
+    ${tripFilters(all, f)}
+    ${trips.length ? '' : `<div class="no-trips"><p>No trips match these filters yet.</p><button type="button" class="btn btn-secondary" data-action="clear-filters"><span>Clear filters</span></button></div>`}
     ${trips.map((t) => `
       <article class="trip-card" data-trip="${esc(t.id)}">
         ${tripTags(t)}
