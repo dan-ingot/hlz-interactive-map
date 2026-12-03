@@ -1,0 +1,8 @@
+node_modules/
+Context/
+.env
+*.log
+.claude/settings.local.json
+public/data.json
+PLAN.md
+sheet-import/

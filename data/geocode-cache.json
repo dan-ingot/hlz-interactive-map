@@ -1,0 +1,428 @@
+{
+ "Hamilton Airport, New Zealand": {
+  "lat": -37.8648133,
+  "lng": 175.3318563,
+  "match": "Hamilton Airport, Ossie James Drive, Mystery Creek, Waipā District, Waikato, 3282, New Zealand / Aotearoa"
+ },
+ "Hamilton, Waikato, New Zealand": {
+  "lat": -37.7878809,
+  "lng": 175.281788,
+  "match": "Hamilton City, Waikato, New Zealand / Aotearoa"
+ },
+ "Raglan, Waikato, New Zealand": {
+  "lat": -37.7997729,
+  "lng": 174.8682464,
+  "match": "Raglan, Waikato District, Waikato, 3225, New Zealand / Aotearoa"
+ },
+ "Hobbiton Movie Set, New Zealand": {
+  "lat": -37.8579455,
+  "lng": 175.680909,
+  "match": "Hobbiton Movie Set, Gandalf's Cutting, Matamata Piako District, Waikato, New Zealand / Aotearoa"
+ },
+ "Mount Maunganui, Tauranga, New Zealand": {
+  "lat": -37.6380218,
+  "lng": 176.1838841,
+  "match": "Mount Maunganui, Tauranga City, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Rotorua, New Zealand": {
+  "lat": -38.136073,
+  "lng": 176.2525434,
+  "match": "Rotorua, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Taupō, New Zealand": {
+  "lat": -38.6866197,
+  "lng": 176.0694773,
+  "match": "Taupō, Taupō District, Waikato, 3377, New Zealand / Aotearoa"
+ },
+ "Waitomo Caves, New Zealand": {
+  "lat": -38.2610936,
+  "lng": 175.1103222,
+  "match": "Waitomo Caves, Waitomo District, Waikato, 3981, New Zealand / Aotearoa"
+ },
+ "Ohakune, New Zealand": {
+  "lat": -39.4169455,
+  "lng": 175.3996126,
+  "match": "Ohakune, Ruapehu District, Manawatū-Whanganui, 4625, New Zealand / Aotearoa"
+ },
+ "Whakapapa Village, New Zealand": {
+  "lat": -39.2011273,
+  "lng": 175.5398947,
+  "match": "Whakapapa Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Novotel Tainui Hamilton, Hamilton, New Zealand": {
+  "lat": -37.7865211,
+  "lng": 175.2827351,
+  "match": "Novotel Tainui, Victoria Street, Hamilton Central, Hamilton City, Waikato, 3240, New Zealand / Aotearoa"
+ },
+ "ibis Hamilton Tainui, Hamilton, New Zealand": null,
+ "ibis Hamilton Tainui, New Zealand": null,
+ "JetPark Hotel Hamilton Airport, Hamilton Airport, New Zealand": null,
+ "JetPark Hotel Hamilton Airport, New Zealand": null,
+ "Oceanside Resort and Twin Towers, Mount Maunganui, New Zealand": null,
+ "Oceanside Resort and Twin Towers, New Zealand": null,
+ "Quest Mount Maunganui, Mount Maunganui, New Zealand": {
+  "lat": -37.6424131,
+  "lng": 176.1857529,
+  "match": "Quest Mt Maunganui, Rata Street, Mount Maunganui, Tauranga City, Bay of Plenty, 3116, New Zealand / Aotearoa"
+ },
+ "Discovery Lodge, National Park Village, New Zealand": null,
+ "Discovery Lodge, New Zealand": {
+  "lat": -40.9568819,
+  "lng": 175.6474947,
+  "match": "Discovery Motor Lodge, 210, Chapel Street, Kuripuni, Solway, Masterton District, Wellington, 5810, New Zealand / Aotearoa"
+ },
+ "Tongariro Crossing Lodge, National Park Village, New Zealand": null,
+ "Tongariro Crossing Lodge, New Zealand": {
+  "lat": -39.171671,
+  "lng": 175.3985052,
+  "match": "Tongariro Crossing Lodge, 37, Carroll Street, Waimarino, Ruapehu District, Manawatū-Whanganui, 3989, New Zealand / Aotearoa"
+ },
+ "Ohakune TOP 10 Holiday Park, Ohakune, New Zealand": {
+  "lat": -39.4176655,
+  "lng": 175.3955309,
+  "match": "Ohakune Top 10 Holiday Park, Jubilee Park Walkway, Ohakune, Ruapehu District, Manawatū-Whanganui, 4625, New Zealand / Aotearoa"
+ },
+ "Ruapehu Mountain Motel and Lodge, Ohakune, New Zealand": {
+  "lat": -39.4038361,
+  "lng": 175.411364,
+  "match": "Ruapehu Mountain Motel And Lodge, Foyle Street, Ohakune, Ruapehu District, Manawatū-Whanganui, 4625, New Zealand / Aotearoa"
+ },
+ "The Powderhorn Chateau, Ohakune, New Zealand": null,
+ "The Powderhorn Chateau, New Zealand": null,
+ "Pullman Rotorua, Rotorua, New Zealand": {
+  "lat": -38.1345726,
+  "lng": 176.2526178,
+  "match": "Pullman Rotorua, Arawa Street, Pukeroa (Rotorua Hospital), Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Rydges Rotorua, Rotorua, New Zealand": {
+  "lat": -38.1604112,
+  "lng": 176.2571095,
+  "match": "Rydges Rotorua, 10, Tryon Street, Whakarewarewa Village, Te Papa Tipu Innovation Park, Whakarewarewa, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Sudima Lake Rotorua, Rotorua, New Zealand": {
+  "lat": -38.1393561,
+  "lng": 176.2577641,
+  "match": "Sudima Lake Rotorua, Eruera Street, Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Hilton Lake Taupo, Taupo, New Zealand": {
+  "lat": -38.7032734,
+  "lng": 176.1003605,
+  "match": "Hilton Lake Taupō, 80-100, Napier Road, Gradwell, Hilltop, Taupō, Taupō District, Waikato, 3330, New Zealand / Aotearoa"
+ },
+ "Millennium Hotel and Resort Manuels Taupo, Taupo, New Zealand": null,
+ "Millennium Hotel and Resort Manuels Taupo, New Zealand": null,
+ "Taupo DeBretts Spa Resort, Taupo, New Zealand": {
+  "lat": -38.7035746,
+  "lng": 176.0983922,
+  "match": "Taupo DeBretts Spa Resort, 76, State Highway 5, Maunganamu, Taupō, Taupō District, Waikato, 3330, New Zealand / Aotearoa"
+ },
+ "Trinity Wharf Tauranga, Tauranga, New Zealand": {
+  "lat": -37.6758546,
+  "lng": 176.1707881,
+  "match": "Trinity Wharf Tauranga, Dive Crescent, Sulphur Point, Tauranga Central, Tauranga, Tauranga City, Bay of Plenty, 3110, New Zealand / Aotearoa"
+ },
+ "Waitomo Caves Guest Lodge, Waitomo, New Zealand": null,
+ "Waitomo Caves Guest Lodge, New Zealand": null,
+ "Waitomo TOP 10 Holiday Park, Waitomo, New Zealand": {
+  "lat": -38.2593595,
+  "lng": 175.1101553,
+  "match": "Waitomo Top 10 Holiday Park, 12, Waitomo Caves Road, Waitomo Caves, Waitomo District, Waikato, 3981, New Zealand / Aotearoa"
+ },
+ "Waitomo Village Chalets, Waitomo, New Zealand": null,
+ "Waitomo Village Chalets, New Zealand": null,
+ "Skotel Alpine Resort, Whakapapa Village, New Zealand": null,
+ "Skotel Alpine Resort, New Zealand": null,
+ "Whakapapa Holiday Park, Whakapapa Village, New Zealand": {
+  "lat": -39.202476,
+  "lng": 175.5395424,
+  "match": "Whakapapa Holiday Park, Bruce Road, Whakapapa Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Tauranga waterfront, Tauranga, New Zealand": {
+  "lat": -37.6838613,
+  "lng": 176.1705546,
+  "match": "Tauranga Waterfront, The Avenues, Tauranga Central, Tauranga, Tauranga City, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Baypark, Mount Maunganui, New Zealand": {
+  "lat": -37.6862536,
+  "lng": 176.2250885,
+  "match": "Mercury Baypark, 81, Mount Maunganui, Bayfair, Tauranga City, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Baywave, Mount Maunganui, New Zealand": null,
+ "Baywave, New Zealand": {
+  "lat": -37.6756141,
+  "lng": 176.2261142,
+  "match": "Baywave, Girven Road, Arataki, Bayfair, Tauranga City, Bay of Plenty, 3149, New Zealand / Aotearoa"
+ },
+ "Tauranga, Bay of Plenty, New Zealand": {
+  "lat": -37.6829866,
+  "lng": 176.1680617,
+  "match": "Tauranga, Tauranga City, Bay of Plenty, 3110, New Zealand / Aotearoa"
+ },
+ "Mount Maunganui Main Beach, Tauranga, New Zealand": null,
+ "Mount Main Beach, New Zealand": null,
+ "Maunganui Road, Mount Maunganui, New Zealand": {
+  "lat": -37.6490007,
+  "lng": 176.1918898,
+  "match": "Maunganui Road, Mount Maunganui, Tauranga City, Bay of Plenty, 3116, New Zealand / Aotearoa"
+ },
+ "Waimarino Adventure Park, Tauranga, New Zealand": {
+  "lat": -37.6996536,
+  "lng": 176.0992555,
+  "match": "Waimarino Adventure Park, Taniwha Place, Wairoa Pā, Bethlehem, Tauranga City, Bay of Plenty, 3146, New Zealand / Aotearoa"
+ },
+ "Mount Hot Pools, Tauranga, New Zealand": {
+  "lat": -37.6321587,
+  "lng": 176.176281,
+  "match": "Mount Hot Pools, Maunganui Road, Mount Maunganui, Tauranga City, Bay of Plenty, 3116, New Zealand / Aotearoa"
+ },
+ "Mount Maunganui Beach, Tauranga, New Zealand": null,
+ "Mount Maunganui, New Zealand": {
+  "lat": -37.6380218,
+  "lng": 176.1838841,
+  "match": "Mount Maunganui, Tauranga City, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Hell's Gate Geothermal Reserve, Rotorua, New Zealand": null,
+ "Hell's Gate, New Zealand": {
+  "lat": -38.0640462,
+  "lng": 176.3609437,
+  "match": "Hell's Gate, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Hell's Gate Geothermal Reserve and Mud Spa, Rotorua, New Zealand": null,
+ "Hell's Gate Geothermal Reserve and Mud Spa, New Zealand": null,
+ "Kuirau Park, Rotorua, New Zealand": {
+  "lat": -38.1329811,
+  "lng": 176.2437758,
+  "match": "Kuirau Park, Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Mitai Māori Village, Rotorua, New Zealand": {
+  "lat": -38.1073014,
+  "lng": 176.2200731,
+  "match": "Mitai Māori Village, 196, Fairy Springs Road, Fairy Springs, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "National Kiwi Hatchery, Rotorua, New Zealand": {
+  "lat": -38.0858935,
+  "lng": 176.1852042,
+  "match": "National Kiwi Hatchery, Dansey Road, Mamaku, Rotorua Lakes District, Bay of Plenty, 3072, New Zealand / Aotearoa"
+ },
+ "Polynesian Spa, Rotorua, New Zealand": {
+  "lat": -38.1379823,
+  "lng": 176.2582716,
+  "match": "Polynesian Spa, 1000, Hinemoa Street, Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Redwoods Treewalk, Rotorua, New Zealand": {
+  "lat": -38.1566138,
+  "lng": 176.2747027,
+  "match": "Redwoods Treewalk Rotorua, Lynmore, Te Ngae, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Skyline Rotorua, Rotorua, New Zealand": {
+  "lat": -38.1128374,
+  "lng": 176.2155992,
+  "match": "Skyline Rotorua, 178, Fairy Springs Road, Fairy Springs, Rotorua, Rotorua Lakes District, Bay of Plenty, 3040, New Zealand / Aotearoa"
+ },
+ "Te Puia, Rotorua, New Zealand": {
+  "lat": -38.1643506,
+  "lng": 176.2501709,
+  "match": "Te Puia, Whakarewarewa, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Te Pā Tū Rotorua, New Zealand": {
+  "lat": -38.1369196,
+  "lng": 176.2560452,
+  "match": "Te Pā Tū, 1220, Hinemaru Street, Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Wai Ariki Hot Springs and Spa, Rotorua, New Zealand": {
+  "lat": -38.1318548,
+  "lng": 176.2563449,
+  "match": "Wai Ariki Hot Springs and Spa, 1047, Whakaue Street, Rotorua Central, Rotorua, Rotorua Lakes District, Bay of Plenty, 3010, New Zealand / Aotearoa"
+ },
+ "Wai-O-Tapu Thermal Wonderland, Rotorua, New Zealand": {
+  "lat": -38.3558514,
+  "lng": 176.3675457,
+  "match": "Wai-o-Tapu Thermal Wonderland, 201, Waiotapu Loop Road, Rotorua Lakes District, Waikato, New Zealand / Aotearoa"
+ },
+ "Waimangu Volcanic Valley, Rotorua, New Zealand": {
+  "lat": -38.2857138,
+  "lng": 176.386991,
+  "match": "Waimangu Volcanic & Thermal Valley, 587, Waimangu Road, Waimangu, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Whakarewarewa - The Living Māori Village, Rotorua, New Zealand": null,
+ "Whakarewarewa - The Living Māori Village, New Zealand": null,
+ "Whakapapa Village, Mount Ruapehu, New Zealand": null,
+ "Whakapapa / Mt Ruapehu, New Zealand": {
+  "lat": -39.2011273,
+  "lng": 175.5398947,
+  "match": "Whakapapa Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Whakapapa Ski Area, Mount Ruapehu, New Zealand": null,
+ "Whakapapa Ski Area, New Zealand": {
+  "lat": -39.248301,
+  "lng": 175.5578072,
+  "match": "Whakapapa Ski Area, Bruce Road, Iwikau Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Huka Falls, Taupō, New Zealand": {
+  "lat": -38.6497253,
+  "lng": 176.0893764,
+  "match": "Huka Falls, Taupō, Taupō District, Waikato, New Zealand / Aotearoa"
+ },
+ "Taupō DeBretts Hot Springs, Taupō, New Zealand": null,
+ "Taupō DeBretts Hot Springs, New Zealand": null,
+ "Wairakei Terraces, Taupō, New Zealand": {
+  "lat": -38.6161219,
+  "lng": 176.083916,
+  "match": "Wairakei Terraces, Wairakei Thermal Valley Road, Wairākei Village, Taupō District, Waikato, 3332, New Zealand / Aotearoa"
+ },
+ "Whakapapa Village, Tongariro National Park, New Zealand": {
+  "lat": -39.2033983,
+  "lng": 175.5410243,
+  "match": "Whakapapa Fire Station, Bruce Road, Whakapapa Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Hamilton Airport, Rukuhia, New Zealand": null,
+ "Hamilton Airport rental car operators, New Zealand": null,
+ "JetPark Hotel Hamilton Airport, Rukuhia, New Zealand": null,
+ "JetPark Hamilton Airport, New Zealand": null,
+ "Waikato Museum, Hamilton, Waikato, New Zealand": {
+  "lat": -37.789776,
+  "lng": 175.2866084,
+  "match": "Waikato Museum, 1, Grantham Street, Hamilton East CBD, Peachgrove, Hamilton Central, Hamilton City, Waikato, 3247, New Zealand / Aotearoa"
+ },
+ "Aranui Cave, Waitomo, New Zealand": {
+  "lat": -38.2640868,
+  "lng": 175.0790943,
+  "match": "Aranui Cave, Waitomo Walkway, Waitomo District, Waikato, 3981, New Zealand / Aotearoa"
+ },
+ "Ruakuri Cave, Waitomo, New Zealand": {
+  "lat": -38.2681577,
+  "lng": 175.0783694,
+  "match": "Ruakurī Cave, Ruakuri Road, Waitomo District, Waikato, 3981, New Zealand / Aotearoa"
+ },
+ "Waitomo Black Water Rafting, Waitomo, New Zealand": null,
+ "The Legendary Black Water Rafting Co., New Zealand": null,
+ "Waitomo Glowworm Caves, Waitomo, New Zealand": {
+  "lat": -38.260869,
+  "lng": 175.1035429,
+  "match": "Waitomo Caves, 39, Waitomo Village Road, Waitomo Caves, Waitomo District, Waikato, 3981, New Zealand / Aotearoa"
+ },
+ "Mangatepopo Road End, Tongariro National Park, New Zealand": null,
+ "Tongariro Northern Circuit Great Walk, New Zealand": null,
+ "Onepoto, Lake Waikaremoana, New Zealand": {
+  "lat": -38.7967546,
+  "lng": 177.124778,
+  "match": "Onepoto Caves, Lake Road, Onepoto, Tuai, Wairoa District, Hawke's Bay, New Zealand / Aotearoa"
+ },
+ "Pipiriki, Whanganui National Park, New Zealand": null,
+ "Whanganui Journey Great Walk, New Zealand": null,
+ "Chateau Tongariro, Whakapapa Village, New Zealand": {
+  "lat": -39.1999415,
+  "lng": 175.5395763,
+  "match": "Chateau Tongariro, Bruce Road, Whakapapa Village, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Hamilton Airport, Airport Road, Ohaupo, New Zealand": null,
+ "Avis, New Zealand": {
+  "lat": -36.8482864,
+  "lng": 174.7554284,
+  "match": "Avis, Victoria Street West Cycleway, Victoria Quarter, Wynyard Quarter, Freemans Bay, Auckland, Waitematā, Auckland, 1001, New Zealand / Aotearoa"
+ },
+ "Budget, New Zealand": {
+  "lat": -36.8482864,
+  "lng": 174.7554719,
+  "match": "Budget, Victoria Street West Cycleway, Victoria Quarter, Wynyard Quarter, Freemans Bay, Auckland, Waitematā, Auckland, 1001, New Zealand / Aotearoa"
+ },
+ "Ezi Car Rental, New Zealand": {
+  "lat": -43.4881039,
+  "lng": 172.5397066,
+  "match": "Ezi Car Rental, The Loop, Christchurch Airport, Christchurch, Christchurch City, Canterbury, 8042, New Zealand / Aotearoa"
+ },
+ "Hertz, New Zealand": {
+  "lat": -36.8483478,
+  "lng": 174.7592688,
+  "match": "Hertz, Valentines Lane, Victoria Quarter, Wynyard Quarter, City Centre, Auckland, Waitematā, Auckland, 1001, New Zealand / Aotearoa"
+ },
+ "RaD Car Hire, New Zealand": {
+  "lat": -35.7518358,
+  "lng": 174.3164419,
+  "match": "RaD Car Hire, Rewa Rewa Road, Raumanga, Whangārei, Whangārei District, Northland, 0101, New Zealand / Aotearoa"
+ },
+ "Thrifty, New Zealand": {
+  "lat": -37.0002253,
+  "lng": 174.7973113,
+  "match": "Thrifty, Tom Pearce Drive, Auckland Airport, Māngere-Ōtāhuhu, Auckland, 2150, New Zealand / Aotearoa"
+ },
+ "Bridal Veil Falls, Raglan, New Zealand": null,
+ "Bridal Veil Falls / Wairēinga, New Zealand": null,
+ "Mauao, Mount Maunganui, New Zealand": {
+  "lat": -37.6430612,
+  "lng": 176.1944855,
+  "match": "Mount Maunganui, Tauranga City, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "McLaren Falls Park, Tauranga, New Zealand": null,
+ "McLaren Falls Park, New Zealand": {
+  "lat": -37.8132938,
+  "lng": 176.0456838,
+  "match": "McLaren Falls Park, Lower Kaimai, Western Bay of Plenty District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Ngarunui Beach, Raglan, New Zealand": {
+  "lat": -37.8128514,
+  "lng": 174.831995,
+  "match": "Ngarunui Beach, Rangipu, Raglan, Waikato District, Waikato, New Zealand / Aotearoa"
+ },
+ "Pāpāmoa Hills Regional Park, Pāpāmoa, New Zealand": {
+  "lat": -37.7336933,
+  "lng": 176.2877072,
+  "match": "Pāpāmoa Hills Regional Park, Te Puke Highway, Pāpāmoa Hills, Western Bay of Plenty District, Bay of Plenty, 3187, New Zealand / Aotearoa"
+ },
+ "Raglan Wharf, Raglan, New Zealand": null,
+ "Raglan Wharf, New Zealand": null,
+ "Redwoods Whakarewarewa Forest, Rotorua, New Zealand": {
+  "lat": -38.1961025,
+  "lng": 176.2854193,
+  "match": "The Redwoods – Whakarewarewa Forest, Rotorua, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Ruakuri Bush Walk, Waitomo, New Zealand": null,
+ "Ruakuri Bush Walk, New Zealand": null,
+ "Hamilton Gardens River Walk, Hamilton, New Zealand": null,
+ "Waikato River walk, New Zealand": null,
+ "Kerosene Creek, Rotorua, New Zealand": {
+  "lat": -38.3342434,
+  "lng": 176.3817095,
+  "match": "Kerosene Creek, Rotorua Lakes District, Waikato, New Zealand / Aotearoa"
+ },
+ "Lake Tarawera, Rotorua, New Zealand": {
+  "lat": -38.2053744,
+  "lng": 176.4181593,
+  "match": "Lake Tarawera, Rotorua Lakes District, Bay of Plenty, New Zealand / Aotearoa"
+ },
+ "Ohakune Old Coach Road, Ohakune, New Zealand": null,
+ "Ohakune Old Coach Road, New Zealand": null,
+ "Lake Rotopounamu, State Highway 47, New Zealand": null,
+ "Rotopounamu Track, New Zealand": {
+  "lat": -39.0239951,
+  "lng": 175.7439318,
+  "match": "Lake Rotopounamu Track, Taupō District, Waikato, New Zealand / Aotearoa"
+ },
+ "Soda Springs Walk, New Zealand": null,
+ "Tongariro Alpine Crossing, New Zealand": {
+  "lat": -39.1452779,
+  "lng": 175.628674,
+  "match": "Tongariro Alpine Crossing, Ruapehu District, Manawatū-Whanganui, New Zealand / Aotearoa"
+ },
+ "Craters of the Moon, Taupō, New Zealand": {
+  "lat": -38.6443004,
+  "lng": 176.0713919,
+  "match": "Craters of the Moon, Craters of the Moon Pathway, Taupō District, Waikato, 3377, New Zealand / Aotearoa"
+ },
+ "Hamilton Gardens, Hamilton, Waikato, New Zealand": {
+  "lat": -37.805069,
+  "lng": 175.3010994,
+  "match": "Hamilton Gardens, Bader, Hamilton City, Waikato, New Zealand / Aotearoa"
+ },
+ "Te Waihou Walkway, Putaruru, New Zealand": {
+  "lat": -38.0194917,
+  "lng": 175.8135131,
+  "match": "Te Waihou Walkway Whites Road Carpark, Whites Road, Putāruru, South Waikato District, Waikato, 3411, New Zealand / Aotearoa"
+ },
+ "Wairere Falls Track, Okauia, New Zealand": null,
+ "Wairere Falls Track, New Zealand": {
+  "lat": -37.7342668,
+  "lng": 175.8754543,
+  "match": "Wairere Falls track, Matamata Piako District, Waikato, New Zealand / Aotearoa"
+ }
+}

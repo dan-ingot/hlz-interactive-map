@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embed test</title>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #232323; background: #c2f2d1; }
+  main { padding: 24px; }
+  h1, h2 { color: #206a67; line-height: 1.2; }
+  a { color: #206a67; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Map embed test</h1>
+  <p id="status">Loading data…</p>
+  <div id="trips"></div>
+  <p><a href="https://www.hamiltonairport.co.nz/" target="_blank" rel="noopener">Outbound link test (should open a new tab)</a></p>
+</main>
+<script type="module">
+  const send = (message) => parent.postMessage({ source: 'hlz-map', ...message }, '*');
+  new ResizeObserver(() => send({ type: 'height', height: Math.ceil(document.body.getBoundingClientRect().height) }))
+    .observe(document.body);
+
+  const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  try {
+    const data = await (await fetch('data.json', { cache: 'no-cache' })).json();
+    document.querySelector('#status').textContent = `${data.places.length} places, ${data.trips.length} trips`;
+    for (const trip of data.trips) {
+      const details = el('details', '');
+      details.append(el('summary', `${trip.title} (${trip.days} days, ${trip.totalKm ?? '?'} km)`));
+      const list = el('ol', '');
+      list.append(...trip.stops.map((s) => el('li', `Day ${s.day}: ${s.title}`)));
+      details.append(list);
+      details.addEventListener('toggle', () => details.open && send({ type: 'event', name: 'trip_opened', trip: trip.id }));
+      document.querySelector('#trips').append(details);
+    }
+  } catch {
+    document.querySelector('#status').textContent = 'Could not load data.json';
+  }
+</script>
+</body>
+</html>

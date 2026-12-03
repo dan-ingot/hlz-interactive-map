@@ -1,0 +1,13 @@
+{
+  "name": "hlz-interactive-map",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:data": "node --env-file-if-exists=.env scripts/build-data.mjs",
+    "build:data:local": "node --env-file-if-exists=.env scripts/build-data.mjs --local",
+    "prepare:sheet": "node --env-file-if-exists=.env scripts/prepare-sheet.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
