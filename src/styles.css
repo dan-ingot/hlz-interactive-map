@@ -1,0 +1,179 @@
+/* Tokens from the Figma "Desktop Green" file. */
+:root {
+  --pounamu: #206a67;
+  --karera: #c2f2d1;
+  --tiraki: #5acffd;
+  --tiraki-ring: rgba(90, 207, 253, 0.5);
+  --charcoal: #333333;
+  --black: #232323;
+  --white: #ffffff;
+  --off-white: #f4f4f4;
+  --light-grey: #e0e0df;
+  --deep-blue: #006ada;
+  --progress-off: #c9d4db;
+  --selected: #effff4;
+  --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --heavy: 'Barlow', system-ui, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --app-height: 860px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--white); color: var(--charcoal); font-family: var(--body); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--tiraki); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 440px 1fr; height: var(--app-height); overflow: hidden; }
+
+/* ---------- Drawer ---------- */
+.drawer { background: var(--off-white); border-right: 1px solid var(--light-grey); overflow-y: auto; min-height: 0; }
+.drawer:has(.trip-view) { background: var(--white); overflow: hidden; }
+.error { padding: 24px; }
+
+.trip-list { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+.list-heading { display: none; }
+
+.trip-card {
+  background: var(--white); border: 1px solid var(--light-grey); padding: 18px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 24px;
+  transition: background-color .15s, border-color .15s;
+}
+.trip-card:hover, .trip-card:focus-within { background: var(--selected); border-color: var(--pounamu); filter: drop-shadow(0 2px 4px rgba(0, 41, 89, .06)); }
+.trip-card:hover .btn-card, .trip-card:focus-within .btn-card { background: var(--pounamu); border-color: var(--pounamu); color: var(--off-white); }
+.btn-card .ic.ic-light, .trip-card:hover .btn-card .ic.ic-dark, .trip-card:focus-within .btn-card .ic.ic-dark { display: none; }
+.trip-card:hover .btn-card .ic.ic-light, .trip-card:focus-within .btn-card .ic.ic-light { display: inline-flex; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px;
+  border: 1px solid var(--pounamu); border-radius: 1000px; color: var(--pounamu);
+  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
+}
+.tag-icon { width: 14px; height: 14px; overflow: hidden; flex: none; display: block; }
+.tag-icon svg { display: block; }
+
+.trip-title { margin: 0; font: 700 32px/0.92 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
+.trip-title-lg { font-size: 40px; color: var(--black); }
+.blurb { margin: 0; font-size: 14px; line-height: 1.45; letter-spacing: -0.28px; }
+
+/* ---------- Buttons and links ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none;
+  border: 1px solid var(--charcoal); background: var(--white); color: var(--charcoal);
+  font: 700 17px/1.15 var(--condensed); letter-spacing: 0.51px; text-transform: uppercase; white-space: nowrap;
+}
+.btn .ic { display: inline-flex; }
+.btn-secondary { border-color: var(--black); color: var(--black); }
+.btn-primary { background: var(--pounamu); border-color: var(--pounamu); color: var(--off-white); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:not(:disabled):hover { filter: brightness(.95); }
+
+.link, .back {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--pounamu); font: 700 14px/1 var(--condensed); text-transform: uppercase; text-decoration: underline; text-underline-offset: 2px;
+}
+.back { gap: 6px; }
+
+/* ---------- Trip view ---------- */
+.trip-view { display: flex; flex-direction: column; height: 100%; }
+.trip-head { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 24px 30px; border-bottom: 1px solid var(--light-grey); }
+.stop { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 24px 30px; }
+.stop > * { flex: none; }
+
+.photo { position: relative; margin: 0; height: 210px; background: var(--light-grey); overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo figcaption { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; font-size: 11px; background: rgba(255, 255, 255, .85); }
+.photo-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--karera); }
+.photo-placeholder figcaption { position: static; background: none; color: var(--pounamu); font: 700 14px/1 var(--condensed); text-transform: uppercase; }
+
+.progress { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.progress li { flex: 1 1 0; }
+.progress button { display: block; width: 100%; height: 4px; padding: 0; border: 0; background: var(--progress-off); cursor: pointer; }
+.progress li.done button { background: var(--pounamu); }
+
+.stop-title { margin: 0; font: 800 64px/0.92 var(--heavy); text-transform: uppercase; color: var(--black); overflow-wrap: break-word; hyphens: manual; }
+.stop-title-long { font-size: 44px; }
+.stop-desc { margin: 0; font-size: 16px; line-height: 1.5; letter-spacing: -0.32px; }
+.stop-facts { margin: 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
+.stop-facts:empty { display: none; }
+.stop-facts div { display: flex; gap: 8px; }
+.stop-facts dt { font: 700 14px/1.45 var(--condensed); text-transform: uppercase; color: var(--pounamu); min-width: 74px; }
+.stop-facts dd { margin: 0; }
+.links { display: flex; gap: 22px; }
+.links:empty { display: none; }
+
+.stop-nav { display: flex; justify-content: space-between; padding: 16px 30px 28px; }
+
+/* ---------- Map ---------- */
+.map-pane { position: relative; min-width: 0; background: var(--karera); }
+#map.map { position: absolute; inset: 0; } /* id beats MapLibre's own position: relative */
+.zoom { position: absolute; top: 30px; left: 32px; display: flex; flex-direction: column; z-index: 2; }
+.zoom button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--white); border: 1px solid var(--black); cursor: pointer; padding: 0; }
+.zoom button + button { margin-top: -1px; }
+
+.pin {
+  width: var(--size); height: var(--size); border-radius: 50%; background: var(--pin); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pin svg { width: calc(var(--size) * 0.727); height: calc(var(--size) * 0.727); }
+
+.label {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; border: 0; border-radius: 1000px; cursor: pointer;
+  background: var(--white); color: var(--charcoal);
+  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
+}
+.label-airport { color: var(--deep-blue); }
+.label-airport.is-current, .label-stop.is-current { box-shadow: 0 0 0 6px var(--tiraki-ring); }
+.label-stop { background: var(--off-white); }
+.label-stop .num {
+  width: 22px; height: 22px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--tiraki); border: 2px solid var(--tiraki); color: var(--charcoal); font-weight: 800; letter-spacing: 0;
+}
+.label-stop.is-visited .num { background: var(--charcoal); border-color: var(--off-white); color: var(--off-white); }
+
+.poi { padding: 4px; border: 0; border-radius: 1000px; background: var(--white); cursor: pointer; display: flex; }
+.cluster {
+  width: 42px; height: 42px; border: 0; border-radius: 1000px; cursor: pointer;
+  background: var(--tiraki); box-shadow: 0 0 0 6px var(--tiraki-ring);
+  color: var(--charcoal); font: 800 14px/1 var(--condensed);
+}
+.label:hover, .poi:hover, .cluster:hover { filter: brightness(1.05); }
+.maplibregl-ctrl-attrib { font-family: var(--body); }
+
+/* ---------- Place card ---------- */
+#card-slot:empty { display: none; }
+#card-slot { position: absolute; top: 30px; right: 30px; width: 392px; max-height: calc(100% - 60px); overflow-y: auto; z-index: 3; }
+.place-card {
+  position: relative; background: var(--white); border: 1px solid var(--light-grey); padding: 18px;
+  display: flex; flex-direction: column; gap: 24px; filter: drop-shadow(0 2px 4px rgba(0, 41, 89, .06));
+}
+.place-card .close {
+  position: absolute; top: 24px; right: 24px; z-index: 1; width: 32px; height: 32px; border: 1px solid var(--black);
+  background: var(--white); cursor: pointer; font-size: 22px; line-height: 1; padding: 0;
+}
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title-row h3 { margin: 0; font: 700 32px/0.92 var(--condensed); text-transform: uppercase; }
+.place-card .meta { margin: -12px 0 0; font: 700 14px/1 var(--condensed); text-transform: uppercase; color: var(--pounamu); }
+.place-card .desc { margin: 0; font-size: 14px; line-height: 1.45; letter-spacing: -0.28px; }
+.actions { display: flex; gap: 8px; }
+
+/* ---------- Mobile: map on top, content below at its natural height ---------- */
+@media (max-width: 767px) {
+  .app { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  .map-pane { order: -1; height: 440px; flex: none; }
+  .drawer, .drawer:has(.trip-view) { overflow: visible; border-right: 0; }
+  .trip-list { padding: 24px 20px 32px; }
+  .list-heading { display: block; margin: 0 0 12px; font: 700 40px/0.92 var(--condensed); text-transform: uppercase; color: var(--pounamu); }
+  .trip-card .blurb { display: none; }
+  .trip-view { height: auto; }
+  .trip-head, .stop { padding: 20px; }
+  .stop { overflow: visible; flex: none; }
+  .stop-nav { padding: 8px 20px 28px; }
+  .stop-title { font-size: 52px; }
+  .stop-title-long { font-size: 38px; }
+  .zoom { top: 16px; left: 16px; }
+  #card-slot { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: calc(100% - 24px); }
+  .place-card { gap: 16px; }
+  .place-card .photo { height: 140px; }
+  .place-card .meta { margin-top: -6px; }
+}

@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Local stand-in for a Rocketspark page (dev only, not built). -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host page test</title>
+<body style="margin:0;font-family:system-ui">
+<h1 style="padding:0 16px">Host page</h1>
+<iframe id="hlz-map" src="/" title="Central North Island trip map" style="width:100%;height:600px;border:0;display:block"></iframe>
+<p style="padding:0 16px">Content after the map</p>
+<script>
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (e.origin !== location.origin || !m || m.source !== 'hlz-map') return;
+    if (m.type === 'height') document.getElementById('hlz-map').style.height = m.height + 'px';
+    if (m.type === 'event') (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: 'hlz_' + m.name }, m.data));
+  });
+</script>
+</body>

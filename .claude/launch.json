@@ -1,1 +1,4 @@
-{ "version": "0.0.1", "configurations": [ { "name": "embed-test", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs"], "port": 4173 } ] }
+{ "version": "0.0.1", "configurations": [
+  { "name": "map-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4173 },
+  { "name": "map-preview", "runtimeExecutable": "npm", "runtimeArgs": ["run", "preview"], "port": 4174 }
+] }

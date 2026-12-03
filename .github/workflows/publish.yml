@@ -22,11 +22,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm test
       - run: npm run build:data
         env:
           SHEET_ID: ${{ secrets.SHEET_ID }}
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: public
+          path: dist
       - uses: actions/deploy-pages@v5

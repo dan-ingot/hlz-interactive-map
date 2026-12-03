@@ -2,12 +2,28 @@
   "name": "hlz-interactive-map",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "dev": "vite --port 4173 --strictPort",
+    "build": "tsc && vite build",
     "build:data": "node --env-file-if-exists=.env scripts/build-data.mjs",
     "build:data:local": "node --env-file-if-exists=.env scripts/build-data.mjs --local",
     "prepare:sheet": "node --env-file-if-exists=.env scripts/prepare-sheet.mjs",
-    "serve": "node scripts/serve.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "preview": "vite preview --port 4174 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "maplibre-gl": "^6.20.0",
+    "supercluster": "^9.1.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/supercluster": "^7.1.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
   }
 }

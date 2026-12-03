@@ -6,14 +6,22 @@ The project plan and `sheet-import/` files are kept locally, not in this reposit
 
 ## Commands
 
+Run `npm install` once.
+
 | Command | Does |
 |---|---|
 | `npm test` | Tests the sheet validation |
-| `npm run build:data` | Builds `data.json` from the live sheet |
-| `npm run build:data:local` | Builds it from the files in `sheet-import/` |
-| `npm run serve` | Preview at http://localhost:4173/host |
+| `npm run build:data` | Builds `public/data.json` from the live sheet |
+| `npm run dev` | Map at http://localhost:4173, and inside a stand-in host page at /host.html |
+| `npm run build` | Type-checks and builds the site into `dist/` |
+| `npm run preview` | Serves `dist/` at http://localhost:4174 |
 
-No packages to install.
+## How the map is built
+
+- Vite, TypeScript and MapLibre GL, no UI framework. Code is in `src/`.
+- Map tiles come from OpenFreeMap (free, no key), styled to the green design in `src/map.ts`.
+- Icons in `src/icons/` are exported from the Figma file.
+- Fonts: Barlow Condensed and Barlow stand in for SF Pro, which can't be embedded on a website.
 
 ## Sheet structure
 
@@ -37,3 +45,4 @@ The old route and navigation tabs are no longer read.
 - Check pins. Coordinates come from OpenStreetMap (attribution required: "© OpenStreetMap contributors").
 - Set the sheet to view only by link.
 - GitHub Pages: set the source to "GitHub Actions". The sheet must stay readable by link.
+- Decide whether OpenFreeMap is acceptable for launch or a paid tile provider is wanted.
