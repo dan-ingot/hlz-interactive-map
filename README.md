@@ -15,13 +15,13 @@ The project plan and `sheet-import/` files are kept locally, not in this reposit
 
 No packages to install.
 
-## Setting up the sheet (once)
+## Sheet structure
 
-1. Import `sheet-import/Master directory.csv`: File > Import > Upload, "Replace current sheet" with that tab open.
-2. Import `Trips.csv` and `Stops.csv` with "Insert new sheet(s)". Tab names must be `Trips` and `Stops`.
-3. Delete the old route and navigation tabs.
+- **Master directory:** one row per place. The columns from ID to Description (on the right) are read by the map; the others are internal.
+- **Trips:** one row per trip.
+- **Stops:** one row per stop, linked by Trip ID and Place ID (the ID column in Master directory).
 
-`npm run prepare:sheet` created these files. Do not re-run it once people are editing the sheet.
+The old route and navigation tabs are no longer read.
 
 ## Sheet rules
 
