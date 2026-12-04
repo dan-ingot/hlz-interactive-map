@@ -83,6 +83,8 @@ const PIN_CENTRE = 15; // 4px padding + half of the 22px pin
 const NAMES_ZOOM = 9;
 // Stepping through a trip zooms in at least this far, so each town's outline and highways show.
 const STOP_ZOOM = 9.5;
+// Inside a trip, other places (clusters and pins) stay hidden until zoomed in past the stop view.
+const TRIP_PLACES_ZOOM = 10.5;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
 export class TripMap {
@@ -252,6 +254,9 @@ export class TripMap {
     if (!this.loaded) return;
     this.clustered.forEach((m) => m.remove());
     this.clustered = [];
+    // Keep the route and its stops clear: no other places while a trip is previewed,
+    // and inside a trip only once zoomed in on a stop.
+    if (this.previewed || (this.focus && this.map.getZoom() < TRIP_PLACES_ZOOM)) return;
     const b = this.map.getBounds();
     const zoom = Math.floor(this.map.getZoom());
     const occupied = [...this.labelBoxes];
