@@ -48,6 +48,9 @@ const PLACEMENTS: ['right' | 'left', number][] = [
   ['right', 0], ['left', 0], ['right', -20], ['right', 20], ['left', -20], ['left', 20], ['right', -36], ['right', 36], ['left', -36], ['left', 36],
 ];
 const PIN_CENTRE = 15; // 4px padding + half of the 22px pin
+// Below this zoom, town and stop labels show just their pin; the name appears on hover or focus.
+// The airport and the current stop always keep their names.
+const NAMES_ZOOM = 9;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
 export class TripMap {
@@ -170,14 +173,20 @@ export class TripMap {
   private layoutLabels() {
     const placed: Box[] = [];
     const order = [...this.fixed].sort((a, b) => b.priority - a.priority);
+    const close = this.map.getZoom() >= NAMES_ZOOM;
     for (const label of order) {
+      const collapsed = !close && label.priority < 2;
+      label.el.classList.toggle('collapsed', collapsed);
+      label.el.hidden = false; // measure at full size before deciding
       const p = this.map.project(label.marker.getLngLat());
       const w = label.el.offsetWidth, h = label.el.offsetHeight;
       const boxFor = ([side, dy]: [string, number]): Box => {
         const x0 = side === 'right' ? p.x - PIN_CENTRE : p.x + PIN_CENTRE - w;
         return { x0, x1: x0 + w, y0: p.y + dy - h / 2, y1: p.y + dy + h / 2 };
       };
-      const free = PLACEMENTS.find((c) => !placed.some((b) => overlaps(b, boxFor(c))));
+      // A pin-only label opens to the right on hover, so it never flips sides.
+      const options = collapsed ? PLACEMENTS.filter(([side]) => side === 'right') : PLACEMENTS;
+      const free = options.find((c) => !placed.some((b) => overlaps(b, boxFor(c))));
       // With no free spot (only when zoomed far out) a minor label waits until there's room.
       label.el.hidden = !free && label.priority < 2;
       if (label.el.hidden) continue;
@@ -218,9 +227,8 @@ export class TripMap {
       } else {
         const place = this.places.get(props.id!)!;
         el.className = 'poi';
-        el.innerHTML = pinHtml(place.categoryId);
+        el.innerHTML = `${pinHtml(place.categoryId)}<span class="name">${esc(place.name)}</span>`;
         el.setAttribute('aria-label', place.name);
-        el.title = place.name;
         el.addEventListener('click', (e) => { e.stopPropagation(); this.handlers.onPlace(place.id); });
       }
       // A cluster or pin that would cover something moves beside it; as in the design, left first.
@@ -247,7 +255,11 @@ export class TripMap {
         offset = free;
       }
       occupied.push(box(...offset));
-      this.clustered.push(new Marker({ element: el, offset }).setLngLat([lng, lat]).addTo(this.map));
+      // Pins are anchored at their left edge so the name can open to the right on hover.
+      const marker = props.cluster
+        ? new Marker({ element: el, offset })
+        : new Marker({ element: el, anchor: 'left', offset: [offset[0] - PIN_CENTRE, offset[1]] });
+      this.clustered.push(marker.setLngLat([lng, lat]).addTo(this.map));
     }
   }
 }
@@ -272,10 +284,10 @@ function button(className: string, html: string, label: string) {
 }
 
 const placeLabel = (p: Place) =>
-  button('label', `${pinHtml('destination')}<span>${esc(p.name)}</span>`, p.name);
+  button('label', `${pinHtml('destination')}<span class="name">${esc(p.name)}</span>`, p.name);
 
 const airportLabel = (p: Place, current: boolean) =>
-  button(`label label-airport${current ? ' is-current' : ''}`, `${pinHtml('airport')}<span>${esc(p.name)}</span>`, p.name);
+  button(`label label-airport${current ? ' is-current' : ''}`, `${pinHtml('airport')}<span class="name">${esc(p.name)}</span>`, p.name);
 
 const stopLabel = (p: Place, n: number, state: StopState) =>
-  button(`label label-stop is-${state}`, `<span class="num">${n}</span><span>${esc(p.name)}</span>`, `Stop ${n}: ${p.name}`);
+  button(`label label-stop is-${state}`, `<span class="num">${n}</span><span class="name">${esc(p.name)}</span>`, `Stop ${n}: ${p.name}`);

@@ -133,7 +133,17 @@ button { font: inherit; color: inherit; }
 }
 .label-stop.is-visited .num { background: var(--charcoal); border-color: var(--off-white); color: var(--off-white); }
 
-.poi { padding: 4px; border: 0; border-radius: 1000px; background: var(--white); cursor: pointer; display: flex; }
+.poi {
+  padding: 4px; border: 0; border-radius: 1000px; background: var(--white); cursor: pointer;
+  display: flex; align-items: center; gap: 6px; color: var(--charcoal);
+  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
+}
+
+/* Names hidden until hover/focus: place pins always, town and stop labels when zoomed out. */
+.poi .name, .label.collapsed .name { display: none; }
+.poi:hover, .poi:focus-visible, .label.collapsed:hover, .label.collapsed:focus-visible { padding-right: 6px; z-index: 10 !important; }
+.poi:hover .name, .poi:focus-visible .name, .label.collapsed:hover .name, .label.collapsed:focus-visible .name { display: inline; }
+.label.collapsed { padding-right: 4px; }
 .cluster {
   width: 42px; height: 42px; border: 0; border-radius: 1000px; cursor: pointer;
   background: var(--tiraki); box-shadow: 0 0 0 6px var(--tiraki-ring);
