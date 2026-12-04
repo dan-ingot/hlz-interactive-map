@@ -40,7 +40,7 @@ const STYLE: StyleSpecification = {
 export type StopState = 'visited' | 'current' | 'upcoming';
 export interface TripFocus { trip: Trip; index: number }
 interface Handlers { onPlace(id: string): void }
-interface Label { marker: Marker; el: HTMLElement; priority: number }
+interface Label { marker: Marker; el: HTMLElement; priority: number; placeId: string }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 
 // Where a label may go, in order of preference: [side of the pin, vertical shift in px].
@@ -62,6 +62,7 @@ export class TripMap {
   private clustered: Marker[] = [];
   private index = new Supercluster<{ id: string }>({ radius: 52, maxZoom: 12 });
   private focus: TripFocus | null = null;
+  private previewed: Trip | null = null;
   private home: LngLatBounds;
   private loaded = false;
 
@@ -91,6 +92,7 @@ export class TripMap {
   /** Shows the whole region, or a trip with one stop highlighted. */
   show(focus: TripFocus | null, move: 'fit' | 'stop' | 'none' = 'fit') {
     this.focus = focus;
+    this.previewed = null;
     this.setRoute(focus?.trip ?? null, 1);
     this.render();
     if (move === 'none') return;
@@ -110,7 +112,11 @@ export class TripMap {
 
   /** Faint route while a trip card is hovered in the list. */
   preview(trip: Trip | null) {
-    if (!this.focus) this.setRoute(trip, 0.55);
+    if (this.focus || trip === this.previewed) return;
+    this.previewed = trip;
+    this.setRoute(trip, 0.55);
+    // Name the trip's stops while it's previewed.
+    if (this.loaded) { this.layoutLabels(); this.renderClusters(); }
   }
 
   private setRoute(trip: Trip | null, opacity: number) {
@@ -164,7 +170,7 @@ export class TripMap {
     el.style.zIndex = String(priority);
     const marker = new Marker({ element: el, anchor: 'left', offset: [-PIN_CENTRE, 0] })
       .setLngLat([place.lng, place.lat]).addTo(this.map);
-    this.fixed.push({ marker, el, priority });
+    this.fixed.push({ marker, el, priority, placeId: place.id });
   }
 
   /**
@@ -174,12 +180,15 @@ export class TripMap {
    */
   private layoutLabels() {
     const placed: Box[] = [];
-    const order = [...this.fixed].sort((a, b) => b.priority - a.priority);
+    const previewIds = new Set(this.previewed?.stops.map((s) => s.placeId));
+    // Previewed stops are placed before other towns so their names get the room.
+    const rank = (l: Label) => l.priority + (previewIds.has(l.placeId) ? 0.5 : 0);
+    const order = [...this.fixed].sort((a, b) => rank(b) - rank(a));
     const close = this.map.getZoom() >= NAMES_ZOOM;
     for (const label of order) {
       const p = this.map.project(label.marker.getLngLat());
       // Try the label named first (towns only when zoomed in; trip stops always), then pin-only.
-      const tryNamed = close || label.priority >= 2 || this.focus != null;
+      const tryNamed = close || label.priority >= 2 || this.focus != null || previewIds.has(label.placeId);
       let fit: { choice: [string, number]; box: Box; w: number } | null = null;
       for (const collapsed of tryNamed ? [false, true] : [true]) {
         label.el.classList.toggle('collapsed', collapsed);
