@@ -48,8 +48,8 @@ const PLACEMENTS: ['right' | 'left', number][] = [
   ['right', 0], ['left', 0], ['right', -20], ['right', 20], ['left', -20], ['left', 20], ['right', -36], ['right', 36], ['left', -36], ['left', 36],
 ];
 const PIN_CENTRE = 15; // 4px padding + half of the 22px pin
-// Below this zoom, town and stop labels show just their pin; the name appears on hover or focus.
-// The airport and the current stop always keep their names.
+// Below this zoom, town labels show just their pin; the name appears on hover or focus.
+// The airport and the stops of an open trip keep their names wherever there is room.
 const NAMES_ZOOM = 9;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
@@ -135,9 +135,11 @@ export class TripMap {
         const place = this.places.get(stop.placeId)!;
         const state: StopState = i < index ? 'visited' : i === index ? 'current' : 'upcoming';
         if (place.id === AIRPORT_ID) {
-          if (seen.has(place.id) && state !== 'current') return;
+          // Trips start and end at the airport: draw it once, highlighted while either end is current.
+          if (seen.has(place.id)) return;
           seen.add(place.id);
-          return this.addFixed(place, airportLabel(place, state === 'current'), state === 'current' ? 3 : 2);
+          const current = trip.stops[index].placeId === AIRPORT_ID;
+          return this.addFixed(place, airportLabel(place, current), current ? 3 : 2);
         }
         n += 1;
         this.addFixed(place, stopLabel(place, n, state), state === 'current' ? 3 : 1);
@@ -175,26 +177,32 @@ export class TripMap {
     const order = [...this.fixed].sort((a, b) => b.priority - a.priority);
     const close = this.map.getZoom() >= NAMES_ZOOM;
     for (const label of order) {
-      const collapsed = !close && label.priority < 2;
-      label.el.classList.toggle('collapsed', collapsed);
-      label.el.hidden = false; // measure at full size before deciding
       const p = this.map.project(label.marker.getLngLat());
-      const w = label.el.offsetWidth, h = label.el.offsetHeight;
-      const boxFor = ([side, dy]: [string, number]): Box => {
-        const x0 = side === 'right' ? p.x - PIN_CENTRE : p.x + PIN_CENTRE - w;
-        return { x0, x1: x0 + w, y0: p.y + dy - h / 2, y1: p.y + dy + h / 2 };
-      };
-      // A pin-only label opens to the right on hover, so it never flips sides.
-      const options = collapsed ? PLACEMENTS.filter(([side]) => side === 'right') : PLACEMENTS;
-      const free = options.find((c) => !placed.some((b) => overlaps(b, boxFor(c))));
-      // With no free spot (only when zoomed far out) a minor label waits until there's room.
-      label.el.hidden = !free && label.priority < 2;
-      if (label.el.hidden) continue;
-      const choice = free ?? PLACEMENTS[0];
-      const [side, dy] = choice;
+      // Try the label named first (towns only when zoomed in; trip stops always), then pin-only.
+      const tryNamed = close || label.priority >= 2 || this.focus != null;
+      let fit: { choice: [string, number]; box: Box; w: number } | null = null;
+      for (const collapsed of tryNamed ? [false, true] : [true]) {
+        label.el.classList.toggle('collapsed', collapsed);
+        label.el.hidden = false;
+        const w = label.el.offsetWidth, h = label.el.offsetHeight;
+        const boxFor = ([side, dy]: [string, number]): Box => {
+          const x0 = side === 'right' ? p.x - PIN_CENTRE : p.x + PIN_CENTRE - w;
+          return { x0, x1: x0 + w, y0: p.y + dy - h / 2, y1: p.y + dy + h / 2 };
+        };
+        // A pin-only label opens to the right on hover, so it never flips sides.
+        const options = collapsed ? PLACEMENTS.filter(([side]) => side === 'right') : PLACEMENTS;
+        const free = options.find((c) => !placed.some((b) => overlaps(b, boxFor(c))));
+        if (free) { fit = { choice: free, box: boxFor(free), w }; break; }
+        // The airport and a trip's stops always show (as a pin at least), even without a free spot.
+        if (collapsed && (label.priority >= 2 || this.focus)) fit = { choice: PLACEMENTS[0], box: boxFor(PLACEMENTS[0]), w };
+      }
+      // Otherwise (only when zoomed far out) a minor label waits until there's room.
+      label.el.hidden = !fit;
+      if (!fit) continue;
+      const [side, dy] = fit.choice;
       label.el.classList.toggle('flip', side === 'left');
-      label.marker.setOffset(side === 'right' ? [-PIN_CENTRE, dy] : [PIN_CENTRE - w, dy]);
-      placed.push(boxFor(choice));
+      label.marker.setOffset(side === 'right' ? [-PIN_CENTRE, dy] : [PIN_CENTRE - fit.w, dy]);
+      placed.push(fit.box);
     }
     this.labelBoxes = placed;
   }
