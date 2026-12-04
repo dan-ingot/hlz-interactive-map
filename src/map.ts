@@ -15,6 +15,10 @@ const ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noop
   + '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>';
 
 // Flat two-tone map from the green design: dark green land, mint water, faint region lines.
+// Detail fades in as you zoom: built-up areas from about town level, then main roads.
+const MINT = '#c2f2d1';
+const fadeIn = (from: number, to: number, opacity: number) =>
+  ['interpolate', ['linear'], ['zoom'], from, 0, to, opacity] as ['interpolate', ['linear'], ['zoom'], number, number, number, number];
 const STYLE: StyleSpecification = {
   version: 8,
   sources: {
@@ -28,6 +32,32 @@ const STYLE: StyleSpecification = {
       id: 'regions', type: 'line', source: 'omt', 'source-layer': 'boundary',
       filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
       paint: { 'line-color': '#c2f2d1', 'line-width': 1, 'line-opacity': 0.7 },
+    },
+    {
+      // Housing and business areas: rough town and city outlines.
+      id: 'built-up', type: 'fill', source: 'omt', 'source-layer': 'landuse', minzoom: 8.5,
+      filter: ['in', ['get', 'class'], ['literal', ['residential', 'commercial', 'industrial', 'retail']]],
+      paint: { 'fill-color': MINT, 'fill-opacity': fadeIn(8.5, 10, 0.16) },
+    },
+    {
+      // Motorways and state highways.
+      id: 'roads-main', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 9.5,
+      filter: ['all', ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary']]], ['!=', ['get', 'brunnel'], 'tunnel']],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': MINT, 'line-opacity': fadeIn(9.5, 10.5, 0.5),
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 1, 13, 2.5, 15, 4],
+      },
+    },
+    {
+      // The next tier of main roads, only when zoomed right in.
+      id: 'roads-secondary', type: 'line', source: 'omt', 'source-layer': 'transportation', minzoom: 11.5,
+      filter: ['all', ['in', ['get', 'class'], ['literal', ['secondary', 'tertiary']]], ['!=', ['get', 'brunnel'], 'tunnel']],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': MINT, 'line-opacity': fadeIn(11.5, 12.5, 0.35),
+        'line-width': ['interpolate', ['linear'], ['zoom'], 12, 0.75, 15, 2.5],
+      },
     },
     {
       id: 'route', type: 'line', source: 'route',
@@ -51,6 +81,8 @@ const PIN_CENTRE = 15; // 4px padding + half of the 22px pin
 // Below this zoom, town labels show just their pin; the name appears on hover or focus.
 // The airport and the stops of an open trip keep their names wherever there is room.
 const NAMES_ZOOM = 9;
+// Stepping through a trip zooms in at least this far, so each town's outline and highways show.
+const STOP_ZOOM = 9.5;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
 export class TripMap {
@@ -100,7 +132,7 @@ export class TripMap {
     else if (move === 'fit') this.map.fitBounds(bounds(focus.trip.line), { padding: padding(70) });
     else {
       const p = this.places.get(focus.trip.stops[focus.index].placeId)!;
-      this.map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(this.map.getZoom(), 8.5), duration: 700 });
+      this.map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(this.map.getZoom(), STOP_ZOOM), duration: 700 });
     }
   }
 
