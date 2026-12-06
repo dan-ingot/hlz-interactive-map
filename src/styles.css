@@ -207,10 +207,13 @@ button { font: inherit; color: inherit; }
 
 /* Interest chips sit along the bottom of the map. */
 .interests { position: absolute; left: 32px; right: 60px; bottom: 24px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
-.interests .chip { pointer-events: auto; border-color: var(--white); padding-left: 4px; }
+/* Map chips: green with a white border when off, white when selected. */
+.interests .chip { pointer-events: auto; padding-left: 4px; background: var(--pounamu); border-color: var(--white); color: var(--white); }
 .interests .chip:first-child { padding-left: 10px; }
-.interests .chip[aria-pressed="true"] { border-color: var(--pounamu); }
-.interests .chip[aria-pressed="true"] .pin { box-shadow: 0 0 0 2px var(--white); }
+.interests .chip:not([aria-pressed="true"]):hover { background: #2b7d79; }
+.interests .chip[aria-pressed="true"] { background: var(--white); border-color: var(--white); color: var(--pounamu); }
+/* A white ring keeps green category pins visible on the green chip. */
+.interests .chip:not([aria-pressed="true"]) .pin { box-shadow: 0 0 0 1.5px var(--white); }
 
 @media (max-width: 767px) {
   .filters { padding-bottom: 8px; }
