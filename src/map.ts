@@ -62,7 +62,7 @@ const STYLE: StyleSpecification = {
     {
       id: 'route', type: 'line', source: 'route',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      // White for an open trip; primary blue for the preview while a trip card is hovered.
+      // White for an open trip; light blue (Tiraki) for the preview while a trip card is hovered.
       paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-dasharray': [1.5, 2] },
     },
   ],
@@ -155,7 +155,7 @@ export class TripMap {
   }
 
   private setRoute(trip: Trip | null, preview = false) {
-    const properties = preview ? { color: '#006ada', width: 3 } : { color: '#ffffff', width: 2.5 };
+    const properties = preview ? { color: '#5acffd', width: 3 } : { color: '#ffffff', width: 2.5 };
     const source = this.map.getSource('route') as GeoJSONSource | undefined;
     source?.setData({
       type: 'FeatureCollection',
