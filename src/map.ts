@@ -62,7 +62,8 @@ const STYLE: StyleSpecification = {
     {
       id: 'route', type: 'line', source: 'route',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [1.5, 2], 'line-opacity': ['get', 'opacity'] },
+      // White for an open trip; primary blue for the preview while a trip card is hovered.
+      paint: { 'line-color': ['get', 'color'], 'line-width': ['get', 'width'], 'line-dasharray': [1.5, 2] },
     },
   ],
 };
@@ -117,7 +118,7 @@ export class TripMap {
       this.loaded = true;
       // Start with the map credits collapsed to the (i) button; they open on tap.
       container.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
-      this.setRoute(this.focus?.trip ?? null, 1); this.render(); });
+      this.setRoute(this.focus?.trip ?? null); this.render(); });
   }
 
   zoom(by: number) { this.map.easeTo({ zoom: this.map.getZoom() + by }); }
@@ -127,7 +128,7 @@ export class TripMap {
   show(focus: TripFocus | null, move: 'fit' | 'stop' | 'none' = 'fit') {
     this.focus = focus;
     this.previewed = null;
-    this.setRoute(focus?.trip ?? null, 1);
+    this.setRoute(focus?.trip ?? null);
     this.render();
     if (move === 'none') return;
     if (!focus) this.map.fitBounds(this.home, { padding: padding() });
@@ -148,16 +149,17 @@ export class TripMap {
   preview(trip: Trip | null) {
     if (this.focus || trip === this.previewed) return;
     this.previewed = trip;
-    this.setRoute(trip, 0.55);
+    this.setRoute(trip, true);
     // Name the trip's stops while it's previewed.
     if (this.loaded) { this.layoutLabels(); this.renderClusters(); }
   }
 
-  private setRoute(trip: Trip | null, opacity: number) {
+  private setRoute(trip: Trip | null, preview = false) {
+    const properties = preview ? { color: '#006ada', width: 3 } : { color: '#ffffff', width: 2.5 };
     const source = this.map.getSource('route') as GeoJSONSource | undefined;
     source?.setData({
       type: 'FeatureCollection',
-      features: trip ? [{ type: 'Feature', properties: { opacity }, geometry: { type: 'LineString', coordinates: trip.line } }] : [],
+      features: trip ? [{ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: trip.line } }] : [],
     });
   }
 
