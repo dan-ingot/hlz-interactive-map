@@ -18,20 +18,31 @@ function tripTags(trip: Trip) {
   ].join('')}</ul>`;
 }
 
-const chip = (group: string, value: string, text: string, pressed: boolean) =>
-  `<button type="button" class="chip" data-filter="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(text)}</button>`;
+const CHEVRON = '<svg class="chevron" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function chipRow(label: string, chips: string) {
-  return `<div class="filter-row"><h3 class="filter-label">${label}</h3><div class="chips" role="group" aria-label="${label}">${chips}</div></div>`;
+/** A labelled dropdown: the button shows the current choice; its list holds every option. */
+function dropdown(group: string, label: string, options: [string, string][], selected: string) {
+  const current = options.find(([value]) => value === selected) ?? options[0];
+  const id = `filter-${group}`;
+  return `<div class="filter">
+    <span class="filter-label" id="${id}-label">${label}</span>
+    <button type="button" class="dropdown" data-dropdown="${group}" aria-haspopup="listbox" aria-expanded="false"
+      aria-controls="${id}-list" aria-labelledby="${id}-label ${id}-value">
+      <span id="${id}-value">${esc(current[1])}</span>${CHEVRON}
+    </button>
+    <ul class="dropdown-list" id="${id}-list" role="listbox" aria-labelledby="${id}-label" hidden>
+      ${options.map(([value, text]) => `<li role="option" tabindex="-1" aria-selected="${value === current[0]}" data-filter="${group}" data-value="${esc(value)}">${esc(text)}</li>`).join('')}
+    </ul>
+  </div>`;
 }
 
 export function tripFilters(all: Trip[], f: Filters) {
   const days = [...new Set(all.map((t) => t.days))].sort((a, b) => a - b);
   const seasons = [...new Set(all.map((t) => t.season).filter(Boolean))];
   return `<section class="filters" aria-label="Filter trips">
-    ${chipRow('Trip length', chip('days', '', 'Any', f.days == null) + days.map((d) => chip('days', String(d), plural(d, 'day'), f.days === d)).join(''))}
-    ${chipRow('Season', chip('season', '', 'Any', f.season == null) + seasons.map((s) => chip('season', s, s, f.season === s)).join(''))}
-    ${chipRow('Travelling as', chip('audience', 'any', 'Anyone', f.audience === 'any') + chip('audience', 'families', 'Family', f.audience === 'families') + chip('audience', 'couples', 'Couple', f.audience === 'couples'))}
+    ${dropdown('days', 'Trip length', [['', 'Any'], ...days.map((d): [string, string] => [String(d), plural(d, 'day')])], f.days == null ? '' : String(f.days))}
+    ${dropdown('season', 'Season', [['', 'Any'], ...seasons.map((s): [string, string] => [s, s])], f.season ?? '')}
+    ${dropdown('audience', 'Travelling as', [['any', 'Anyone'], ['families', 'Family'], ['couples', 'Couple']], f.audience)}
   </section>`;
 }
 

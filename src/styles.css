@@ -191,17 +191,37 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- Filters ---------- */
-.filters { display: flex; flex-direction: column; gap: 12px; padding: 0 0 12px; }
-.filter-row { display: flex; flex-direction: column; gap: 6px; }
-.filter-label { margin: 0; font: 700 14px/1 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 0 12px; }
+.filter { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.filter-label { font: 700 14px/1 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
+.dropdown {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; padding: 6px 12px;
+  border: 1px solid var(--pounamu); border-radius: 1000px; background: var(--white); color: var(--pounamu); cursor: pointer;
+  font: 700 15px/1 var(--condensed); letter-spacing: -0.2px; text-transform: uppercase; white-space: nowrap;
+}
+.dropdown span { overflow: hidden; text-overflow: ellipsis; }
+.dropdown:hover { background: var(--selected); }
+.dropdown .chevron { flex: none; transition: transform .15s; }
+.dropdown[aria-expanded="true"] { background: var(--selected); }
+.dropdown[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.dropdown-list {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5; margin: 0; padding: 4px; list-style: none;
+  background: var(--white); border: 1px solid var(--light-grey); box-shadow: 0 6px 16px rgba(0, 41, 89, .12);
+}
+.dropdown-list[hidden] { display: none; }
+.dropdown-list [role=option] {
+  padding: 9px 10px; cursor: pointer; color: var(--charcoal);
+  font: 700 15px/1 var(--condensed); letter-spacing: -0.2px; text-transform: uppercase; white-space: nowrap;
+}
+.dropdown-list [role=option]:hover, .dropdown-list [role=option]:focus-visible { background: var(--selected); outline: none; }
+.dropdown-list [role=option][aria-selected="true"] { background: var(--pounamu); color: var(--white); }
+
+/* Map interest chips */
 .chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px; cursor: pointer;
   border: 1px solid var(--pounamu); border-radius: 1000px; background: var(--white); color: var(--pounamu);
   font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
 }
-.chip[aria-pressed="true"] { background: var(--pounamu); color: var(--off-white); }
-.chip:not([aria-pressed="true"]):hover { background: var(--selected); }
 .no-trips { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 18px; background: var(--white); border: 1px solid var(--light-grey); }
 .no-trips p { margin: 0; }
 

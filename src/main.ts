@@ -80,14 +80,67 @@ async function start() {
     drawer.innerHTML = tripList(trips.filter((t) => tripMatches(t, filters)), trips, filters);
   }
 
+  // ---- Filter dropdowns ----
+  const listOf = (button: HTMLElement) => document.getElementById(button.getAttribute('aria-controls')!)!;
+
+  function closeDropdowns(except?: HTMLElement) {
+    drawer.querySelectorAll<HTMLElement>('[data-dropdown][aria-expanded="true"]').forEach((b) => {
+      if (b === except) return;
+      b.setAttribute('aria-expanded', 'false');
+      listOf(b).hidden = true;
+    });
+  }
+
+  function toggleDropdown(button: HTMLElement) {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    closeDropdowns(button);
+    button.setAttribute('aria-expanded', String(open));
+    const list = listOf(button);
+    list.hidden = !open;
+    if (open) (list.querySelector<HTMLElement>('[aria-selected="true"]') ?? list.querySelector<HTMLElement>('[role=option]'))?.focus();
+  }
+
+  drawer.addEventListener('keydown', (e) => {
+    const target = e.target as HTMLElement;
+    const option = target.closest<HTMLElement>('[role=option]');
+    if (target.dataset.dropdown && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      if (target.getAttribute('aria-expanded') !== 'true') toggleDropdown(target);
+      return;
+    }
+    if (!option) return;
+    const options = [...option.parentElement!.querySelectorAll<HTMLElement>('[role=option]')];
+    const i = options.indexOf(option);
+    const button = drawer.querySelector<HTMLElement>(`[data-dropdown="${option.dataset.filter}"]`)!;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      options[(i + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length].focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      options[e.key === 'Home' ? 0 : options.length - 1].focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setFilter(option.dataset.filter!, option.dataset.value ?? '');
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      if (e.key === 'Escape') e.preventDefault();
+      closeDropdowns();
+      if (e.key === 'Escape') button.focus();
+    }
+  });
+
+  // A click anywhere outside an open dropdown closes it.
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.filter')) closeDropdowns();
+  });
+
   function setFilter(group: string, value: string) {
     if (group === 'days') filters.days = value ? Number(value) : null;
     else if (group === 'season') filters.season = value || null;
     else if (group === 'audience') { filters.audience = value as Audience; applyPlaceFilter(); }
     renderList();
     map.preview(null);
-    // Re-rendering replaces the chips, so put focus back on the one that was pressed.
-    drawer.querySelector<HTMLElement>(`[data-filter="${group}"][data-value="${CSS.escape(value)}"]`)?.focus();
+    // Re-rendering replaces the dropdowns, so put focus back on the one that was used.
+    drawer.querySelector<HTMLElement>(`[data-dropdown="${group}"]`)?.focus();
     track('filter_changed', { filter: group, value: value || 'any' });
   }
 
@@ -101,8 +154,9 @@ async function start() {
   }
 
   drawer.addEventListener('click', (e) => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action], [data-filter], a[data-track]');
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action], [data-dropdown], [data-filter], a[data-track]');
     if (!target) return;
+    if (target.dataset.dropdown) return toggleDropdown(target);
     if (target.dataset.filter) return setFilter(target.dataset.filter, target.dataset.value ?? '');
     if (target.matches('a[data-track]')) {
       return track('outbound_click', { kind: target.dataset.track!, url: (target as HTMLAnchorElement).href, trip: view?.trip.id ?? '' });
