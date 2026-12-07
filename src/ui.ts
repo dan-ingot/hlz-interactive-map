@@ -7,9 +7,9 @@ import type { Filters } from './filters';
 const tag = (iconName: string, text: string) =>
   `<li class="tag"><span class="tag-icon">${icon(iconName)}</span><span>${esc(text)}</span></li>`;
 
-const stopCount = (trip: Trip) => trip.stops.filter((s) => s.placeId !== AIRPORT_ID).length;
+export const stopCount = (trip: Trip) => trip.stops.filter((s) => s.placeId !== AIRPORT_ID).length;
 
-function tripTags(trip: Trip) {
+export function tripTags(trip: Trip) {
   return `<ul class="tags" aria-label="Trip summary">${[
     tag('tag-calendar', plural(trip.days, 'day')),
     tag('tag-pin', plural(stopCount(trip), 'stop')),

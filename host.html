@@ -1,17 +1,59 @@
 <!doctype html>
-<!-- Local stand-in for a Rocketspark page (dev only, not built). -->
+<!-- Local stand-in for a Rocketspark page (dev only, not built). Uses the real embed snippets. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Host page test</title>
-<body style="margin:0;font-family:system-ui">
-<h1 style="padding:0 16px">Host page</h1>
-<iframe id="hlz-map" src="/" title="Central North Island trip map" style="width:100%;height:600px;border:0;display:block"></iframe>
-<p style="padding:0 16px">Content after the map</p>
+<body style="margin:0;font-family:system-ui;background:#f7f5ef">
+<h1 style="padding:0 16px">Featured road trips</h1>
+<div style="padding:0 16px">
+<iframe id="hlz-carousel" src="http://localhost:4173/carousel.html" title="Featured road trips"
+  style="width:100%;height:560px;border:0;display:block;background:transparent" allowtransparency="true"></iframe>
 <script>
+(function () {
+  var base = 'http://localhost:4173/';
+  var origin = new URL(base).origin;
+  var carousel = document.getElementById('hlz-carousel');
+  var mapReady = false, pending = null;
+
+  function openOnMap(trip, stop) {
+    var map = document.getElementById('hlz-map');
+    if (!map) { window.location.href = base + '#trip=' + encodeURIComponent(trip) + '&stop=' + stop; return; }
+    map.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    pending = { source: 'hlz-page', type: 'open-trip', trip: trip, stop: stop };
+    flush();
+  }
+  function flush() {
+    var map = document.getElementById('hlz-map');
+    if (mapReady && pending && map) { map.contentWindow.postMessage(pending, origin); pending = null; }
+  }
+
   window.addEventListener('message', function (e) {
     var m = e.data;
-    if (e.origin !== location.origin || !m || m.source !== 'hlz-map') return;
-    if (m.type === 'height') document.getElementById('hlz-map').style.height = m.height + 'px';
+    if (e.origin !== origin || !m) return;
+    if (m.source === 'hlz-map' && m.type === 'ready') { mapReady = true; flush(); }
+    if (m.source !== 'hlz-carousel' || e.source !== carousel.contentWindow) return;
+    if (m.type === 'height') carousel.style.height = m.height + 'px';
+    if (m.type === 'open-trip') openOnMap(m.trip, m.stop);
     if (m.type === 'event') (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: 'hlz_' + m.name }, m.data));
   });
+})();
 </script>
+</div>
+<p style="padding:0 16px;height:400px">Other page content between the carousel and the map</p>
+
+<iframe id="hlz-map" src="http://localhost:4173/" title="Central North Island trip map"
+  style="width:100%;height:860px;border:0;display:block" loading="lazy" allow="fullscreen"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById('hlz-map');
+  var origin = new URL('http://localhost:4173/').origin;
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (e.origin !== origin || e.source !== frame.contentWindow || !m || m.source !== 'hlz-map') return;
+    if (m.type === 'height') frame.style.height = m.height + 'px';
+    if (m.type === 'event') (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: 'hlz_' + m.name }, m.data));
+  });
+})();
+</script>
+
+<p style="padding:0 16px">Content after the map</p>
 </body>

@@ -53,3 +53,9 @@ test('trip audience is optional and passed through', () => {
   const withAudience = trips.replace('Publish\n', 'Publish,Audience\n') + ',Families';
   assert.equal(run(places, withAudience).data.trips[0].audience, 'Families');
 });
+
+test('trip featured flag is optional', () => {
+  assert.equal(run().data.trips[0].featured, false);
+  const withFeatured = trips.replace('Publish\n', 'Publish,Featured\n') + ',Yes';
+  assert.equal(run(places, withFeatured).data.trips[0].featured, true);
+});

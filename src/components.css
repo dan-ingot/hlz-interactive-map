@@ -1,0 +1,31 @@
+/* Pieces shared by the map and the featured-trips carousel. */
+.tags { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px;
+  border: 1px solid var(--pounamu); border-radius: 1000px; color: var(--pounamu);
+  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
+}
+.tag-icon { width: 14px; height: 14px; overflow: hidden; flex: none; display: block; }
+.tag-icon svg { display: block; }
+
+.trip-title { margin: 0; font: 700 32px/0.92 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
+
+/* ---------- Buttons and links ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none;
+  border: 1px solid var(--charcoal); background: var(--white); color: var(--charcoal);
+  font: 700 17px/1.15 var(--condensed); letter-spacing: 0.51px; text-transform: uppercase; white-space: nowrap;
+}
+.btn .ic { display: inline-flex; }
+.btn-secondary { border-color: var(--black); color: var(--black); }
+.btn-primary { background: var(--pounamu); border-color: var(--pounamu); color: var(--off-white); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:not(:disabled):hover { filter: brightness(.95); }
+
+
+.pin {
+  width: var(--size); height: var(--size); border-radius: 50%; background: var(--pin); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pin svg { width: calc(var(--size) * 0.727); height: calc(var(--size) * 0.727); }
+

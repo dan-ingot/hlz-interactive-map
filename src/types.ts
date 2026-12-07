@@ -34,6 +34,7 @@ export interface Trip {
   days: number;
   blurb: string;
   audience: string;
+  featured?: boolean;
   image: string | null;
   stops: Stop[];
   line: [number, number][];

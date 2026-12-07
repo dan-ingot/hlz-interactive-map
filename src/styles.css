@@ -1,27 +1,7 @@
-/* Tokens from the Figma "Desktop Green" file. */
-:root {
-  --pounamu: #206a67;
-  --karera: #c2f2d1;
-  --tiraki: #5acffd;
-  --tiraki-ring: rgba(90, 207, 253, 0.5);
-  --charcoal: #333333;
-  --black: #232323;
-  --white: #ffffff;
-  --off-white: #f4f4f4;
-  --light-grey: #e0e0df;
-  --deep-blue: #006ada;
-  --progress-off: #c9d4db;
-  --selected: #effff4;
-  --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --heavy: 'Barlow', system-ui, sans-serif;
-  --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif;
-  --app-height: 860px;
-}
+@import './tokens.css';
+@import './components.css';
 
-* { box-sizing: border-box; }
 html, body { margin: 0; background: var(--white); color: var(--charcoal); font-family: var(--body); }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--tiraki); outline-offset: 2px; }
 
 .app { display: grid; grid-template-columns: 440px 1fr; height: var(--app-height); overflow: hidden; }
 
@@ -43,30 +23,8 @@ button { font: inherit; color: inherit; }
 .btn-card .ic.ic-light, .trip-card:hover .btn-card .ic.ic-dark, .trip-card:focus-within .btn-card .ic.ic-dark { display: none; }
 .trip-card:hover .btn-card .ic.ic-light, .trip-card:focus-within .btn-card .ic.ic-light { display: inline-flex; }
 
-.tags { display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 0; padding: 0; list-style: none; }
-.tag {
-  display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px;
-  border: 1px solid var(--pounamu); border-radius: 1000px; color: var(--pounamu);
-  font: 700 14px/1 var(--condensed); letter-spacing: -0.28px; text-transform: uppercase; white-space: nowrap;
-}
-.tag-icon { width: 14px; height: 14px; overflow: hidden; flex: none; display: block; }
-.tag-icon svg { display: block; }
-
-.trip-title { margin: 0; font: 700 32px/0.92 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
 .trip-title-lg { font-size: 40px; color: var(--black); }
 .blurb { margin: 0; font-size: 14px; line-height: 1.45; letter-spacing: -0.28px; }
-
-/* ---------- Buttons and links ---------- */
-.btn {
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none;
-  border: 1px solid var(--charcoal); background: var(--white); color: var(--charcoal);
-  font: 700 17px/1.15 var(--condensed); letter-spacing: 0.51px; text-transform: uppercase; white-space: nowrap;
-}
-.btn .ic { display: inline-flex; }
-.btn-secondary { border-color: var(--black); color: var(--black); }
-.btn-primary { background: var(--pounamu); border-color: var(--pounamu); color: var(--off-white); }
-.btn:disabled { opacity: .35; cursor: default; }
-.btn:not(:disabled):hover { filter: brightness(.95); }
 
 .link, .back {
   display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -110,12 +68,6 @@ button { font: inherit; color: inherit; }
 .zoom { position: absolute; top: 30px; left: 32px; display: flex; flex-direction: column; z-index: 2; }
 .zoom button { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--white); border: 1px solid var(--black); cursor: pointer; padding: 0; }
 .zoom button + button { margin-top: -1px; }
-
-.pin {
-  width: var(--size); height: var(--size); border-radius: 50%; background: var(--pin); flex: none;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.pin svg { width: calc(var(--size) * 0.727); height: calc(var(--size) * 0.727); }
 
 .label {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 4px; border: 0; border-radius: 1000px; cursor: pointer;

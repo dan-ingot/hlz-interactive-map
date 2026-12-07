@@ -1,0 +1,23 @@
+/* Tokens from the Figma "Desktop Green" file. */
+:root {
+  --pounamu: #206a67;
+  --karera: #c2f2d1;
+  --tiraki: #5acffd;
+  --tiraki-ring: rgba(90, 207, 253, 0.5);
+  --charcoal: #333333;
+  --black: #232323;
+  --white: #ffffff;
+  --off-white: #f4f4f4;
+  --light-grey: #e0e0df;
+  --deep-blue: #006ada;
+  --progress-off: #c9d4db;
+  --selected: #effff4;
+  --condensed: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --heavy: 'Barlow', system-ui, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --app-height: 860px;
+}
+
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--tiraki); outline-offset: 2px; }

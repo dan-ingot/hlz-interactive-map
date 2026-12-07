@@ -7,7 +7,7 @@ import { interestBar, placeCard, tripList, tripView } from './ui';
 import { emptyFilters, interestOptions, placeMatches, tripMatches, type Audience } from './filters';
 import { icon } from './icons';
 import { currentSeason } from './format';
-import { reportHeight, track } from './embed';
+import { reportHeight, send, track } from './embed';
 
 const drawer = document.querySelector<HTMLElement>('#drawer')!;
 const cardSlot = document.querySelector<HTMLElement>('#card-slot')!;
@@ -195,6 +195,23 @@ async function start() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
 
   showList();
+
+  // Opening a trip from outside: the featured carousel (via the host page) or a #trip=…&stop=… link.
+  function openFromOutside(id: unknown, stop: unknown) {
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) return;
+    const index = Math.min(Math.max(0, Math.floor(Number(stop) || 0)), trip.stops.length - 1);
+    track('trip_opened', { trip: trip.id, from: 'carousel' });
+    showStop(trip, index, index === 0 ? 'fit' : 'stop');
+  }
+  const fromHash = new URLSearchParams(location.hash.slice(1));
+  if (fromHash.get('trip')) openFromOutside(fromHash.get('trip'), fromHash.get('stop'));
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (e.source !== window.parent || !m || m.source !== 'hlz-page' || m.type !== 'open-trip') return;
+    openFromOutside(m.trip, m.stop);
+  });
+  send({ type: 'ready' });
 }
 
 start();
