@@ -3,6 +3,7 @@ import { AIRPORT_ID, category, pinHtml } from './categories';
 import { icon } from './icons';
 import { duration, esc, plural } from './format';
 import type { Filters } from './filters';
+import { kindOf, nearbyKinds, type Nearby } from './nearby';
 
 const tag = (iconName: string, text: string) =>
   `<li class="tag"><span class="tag-icon">${icon(iconName)}</span><span>${esc(text)}</span></li>`;
@@ -103,7 +104,7 @@ export function tripView(trip: Trip, index: number, places: Map<string, Place>) 
       <ol class="progress" aria-label="Stop ${index + 1} of ${trip.stops.length}">
         ${trip.stops.map((_, i) => `<li class="${i <= index ? 'done' : ''}"><button type="button" data-action="go-stop" data-index="${i}" aria-label="Go to stop ${i + 1}"></button></li>`).join('')}
       </ol>
-      <h3 class="stop-title${stop.title.length > 12 ? ' stop-title-long' : ''}">${esc(stop.title)}</h3>
+      <h3 class="stop-title${stop.title.length > 8 ? ' stop-title-long' : ''}">${esc(stop.title)}</h3>
       <ul class="tags" aria-label="Stop summary">${legTags}</ul>
       ${stop.description ? `<p class="stop-desc">${esc(stop.description)}</p>` : ''}
       <dl class="stop-facts">
@@ -114,6 +115,7 @@ export function tripView(trip: Trip, index: number, places: Map<string, Place>) 
         ${previous ? `<a class="link" href="${directionsUrl(previous, place)}" target="_blank" rel="noopener" data-track="directions">Directions${icon('arrow-up-right-green')}</a>` : ''}
         ${place.website ? `<a class="link" href="${esc(place.website)}" target="_blank" rel="noopener" data-track="website">Website${icon('arrow-up-right-green')}</a>` : ''}
       </div>
+      <section class="nearby" aria-labelledby="nearby-heading"></section>
     </section>
     <nav class="stop-nav" aria-label="Stops">
       <button type="button" class="btn btn-secondary" data-action="prev" ${index === 0 ? 'disabled' : ''}>${icon('arrow-left-dark')}<span>Prev stop</span></button>
@@ -136,4 +138,26 @@ export function placeCard(place: Place) {
     ${place.description ? `<p class="desc">${esc(place.description)}</p>` : ''}
     ${actions ? `<div class="actions">${actions}</div>` : ''}
   </article>`;
+}
+
+const km = (n: number) => (n < 0.1 ? 'under 100 m' : n < 1 ? `${Math.round(n * 1000 / 50) * 50} m` : `${n < 10 ? n.toFixed(1) : Math.round(n)} km`);
+
+/** "Nearby" under a trip stop: chips to narrow by kind of place, then the places closest first. */
+export function nearbySection(nearby: Nearby, kind: string) {
+  if (!nearby.items.length) return '';
+  const kinds = nearbyKinds(nearby.items);
+  const shown = nearby.items.filter(({ place }) => !kind || kindOf(place) === kind);
+  const chip = (value: string, inner: string, label: string) =>
+    `<button type="button" class="chip nearby-chip" data-nearby-kind="${esc(value)}" aria-pressed="${kind === value}" aria-label="${esc(label)}">${inner}</button>`;
+  return `<h4 class="nearby-heading" id="nearby-heading">Nearby <span>within ${nearby.radius} km</span></h4>
+    <div class="nearby-chips" role="group" aria-label="Show nearby">
+      ${chip('', `All ${nearby.items.length}`, `All ${nearby.items.length} nearby places`)}
+      ${kinds.map((k) => chip(k.label, `${pinHtml(k.id, 22)}<span>${k.count}</span>`, `${k.label}: ${k.count}`)).join('')}
+    </div>
+    <ul class="nearby-list">
+      ${shown.map(({ place, km: d }) => `<li><button type="button" class="nearby-item" data-place="${esc(place.id)}">
+        ${pinHtml(place.categoryId, 26)}
+        <span class="nearby-text"><span class="nearby-name">${esc(place.name)}</span><span class="nearby-meta">${esc(kindOf(place))} · ${km(d)} away</span></span>
+      </button></li>`).join('')}
+    </ul>`;
 }

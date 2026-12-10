@@ -3,7 +3,8 @@ import '@fontsource/barlow/800.css';
 import './styles.css';
 import type { MapData, Place, Trip } from './types';
 import { TripMap } from './map';
-import { interestBar, placeCard, tripList, tripView } from './ui';
+import { interestBar, nearbySection, placeCard, tripList, tripView } from './ui';
+import { kindOf, nearbyPlaces, type Nearby } from './nearby';
 import { emptyFilters, interestOptions, placeMatches, tripMatches, type Audience } from './filters';
 import { icon } from './icons';
 import { currentSeason } from './format';
@@ -59,14 +60,19 @@ async function start() {
     track('filter_changed', { filter: 'interests', value: [...filters.interests].join('|') || 'all' });
   });
 
+  // The place whose card is open stays ringed on the map; hovering another nearby row rings that one instead.
+  let chosen: string | null = null;
+
   function openPlace(id: string) {
     const place = places.get(id)!;
     cardSlot.innerHTML = placeCard(place);
+    chosen = id;
+    map.highlight(id);
     cardSlot.querySelector<HTMLElement>('.close')!.focus({ preventScroll: true });
     track('place_opened', { place: id, category: place.category });
   }
 
-  function closeCard() { cardSlot.innerHTML = ''; }
+  function closeCard() { cardSlot.innerHTML = ''; chosen = null; map.highlight(null); }
 
   function showList() {
     view = null;
@@ -144,18 +150,47 @@ async function start() {
     track('filter_changed', { filter: group, value: value || 'any' });
   }
 
+  // ---- Nearby places under the current stop ----
+  let nearby: Nearby = { radius: 0, items: [] };
+  let nearbyKind = '';
+  const nearbyShown = () => nearby.items.filter(({ place }) => !nearbyKind || kindOf(place) === nearbyKind).map(({ place }) => place);
+  function renderNearby() {
+    const el = drawer.querySelector<HTMLElement>('.nearby');
+    if (el) el.innerHTML = nearbySection(nearby, nearbyKind);
+  }
+
   function showStop(trip: Trip, index: number, move: 'fit' | 'stop') {
     view = { trip, index };
     closeCard();
     drawer.innerHTML = tripView(trip, index, places);
+    nearby = nearbyPlaces(places.get(trip.stops[index].placeId)!, trip, data.places);
+    nearbyKind = '';
+    renderNearby();
     drawer.querySelector('.stop')?.scrollTo(0, 0);
-    map.show(view, move);
+    map.show(view, move, nearbyShown());
     track('stop_viewed', { trip: trip.id, stop: index + 1, place: trip.stops[index].placeId });
   }
 
   drawer.addEventListener('click', (e) => {
-    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action], [data-dropdown], [data-filter], a[data-track]');
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-action], [data-dropdown], [data-filter], [data-nearby-kind], [data-place], a[data-track]');
     if (!target) return;
+    if (target.dataset.nearbyKind != null) {
+      nearbyKind = target.dataset.nearbyKind;
+      renderNearby();
+      drawer.querySelector<HTMLElement>(`[data-nearby-kind="${CSS.escape(nearbyKind)}"]`)?.focus();
+      map.setNearby(nearbyShown());
+      track('nearby_filter', { trip: view?.trip.id ?? '', kind: nearbyKind || 'all' });
+      return;
+    }
+    if (target.dataset.place) {
+      const id = target.dataset.place;
+      openPlace(id);
+      map.reveal(id);
+      // On phones the map sits above the list: bring it (and the card on it) into view.
+      if (window.innerWidth < 768) document.querySelector('.map-pane')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      track('nearby_opened', { trip: view?.trip.id ?? '', place: id });
+      return;
+    }
     if (target.dataset.dropdown) return toggleDropdown(target);
     if (target.dataset.filter) return setFilter(target.dataset.filter, target.dataset.value ?? '');
     if (target.matches('a[data-track]')) {
@@ -185,6 +220,12 @@ async function start() {
   drawer.addEventListener('mouseover', previewFrom);
   drawer.addEventListener('focusin', previewFrom);
   drawer.addEventListener('mouseleave', () => map.preview(null));
+
+  // Hovering a nearby place rings its pin on the map.
+  drawer.addEventListener('mouseover', (e) => {
+    if (!view) return;
+    map.highlight((e.target as HTMLElement).closest<HTMLElement>('[data-place]')?.dataset.place ?? chosen);
+  });
 
   cardSlot.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;

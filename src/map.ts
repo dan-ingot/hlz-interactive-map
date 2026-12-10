@@ -86,6 +86,8 @@ const NAMES_ZOOM = 9;
 const STOP_ZOOM = 9.5;
 // Inside a trip, other places (clusters and pins) stay hidden until zoomed in past the stop view.
 const TRIP_PLACES_ZOOM = 10.5;
+// A stop with places nearby zooms in to fit them, up to this close.
+const NEARBY_MAX_ZOOM = 12.5;
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 + 2 && b.x0 < a.x1 + 2 && a.y0 < b.y1 + 2 && b.y0 < a.y1 + 2;
 
 export class TripMap {
@@ -98,6 +100,12 @@ export class TripMap {
   private index = new Supercluster<{ id: string }>({ radius: 52, maxZoom: 12 });
   private focus: TripFocus | null = null;
   private previewed: Trip | null = null;
+  // Places listed under the current stop: always drawn as their own pins, never clustered.
+  private nearby: Place[] = [];
+  // Every nearby place for the stop, including ones the Nearby chips hide: kept out of the clusters.
+  private nearbyAll = new Set<string>();
+  private nearbyPins = new Map<string, HTMLElement>();
+  private highlighted: string | null = null;
   private home: LngLatBounds;
   private loaded = false;
 
@@ -125,8 +133,11 @@ export class TripMap {
   resize() { this.map.resize(); }
 
   /** Shows the whole region, or a trip with one stop highlighted. */
-  show(focus: TripFocus | null, move: 'fit' | 'stop' | 'none' = 'fit') {
+  show(focus: TripFocus | null, move: 'fit' | 'stop' | 'none' = 'fit', nearby: Place[] = []) {
     this.focus = focus;
+    this.nearby = focus ? nearby : [];
+    this.nearbyAll = new Set(this.nearby.map((p) => p.id));
+    this.highlighted = null;
     this.previewed = null;
     this.setRoute(focus?.trip ?? null);
     this.render();
@@ -135,8 +146,31 @@ export class TripMap {
     else if (move === 'fit') this.map.fitBounds(bounds(focus.trip.line), { padding: padding(70) });
     else {
       const p = this.places.get(focus.trip.stops[focus.index].placeId)!;
-      this.map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(this.map.getZoom(), STOP_ZOOM), duration: 700 });
+      // Frame the stop with its nearby places, close enough that their pins don't pile up.
+      const camera = this.nearby.length
+        ? this.map.cameraForBounds(bounds([[p.lng, p.lat], ...this.nearby.map((n): [number, number] => [n.lng, n.lat])]), { padding: padding(50), maxZoom: NEARBY_MAX_ZOOM })
+        : null;
+      if (camera?.center) this.map.easeTo({ center: camera.center, zoom: Math.max(camera.zoom ?? STOP_ZOOM, STOP_ZOOM), duration: 700 });
+      else this.map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(this.map.getZoom(), STOP_ZOOM), duration: 700 });
     }
+  }
+
+  /** Changes which nearby places are drawn (the Nearby chips), without moving the map. */
+  setNearby(places: Place[]) {
+    this.nearby = places;
+    this.render();
+  }
+
+  /** Rings a nearby pin while its row in the list is hovered or chosen. */
+  highlight(id: string | null) {
+    this.highlighted = id;
+    this.nearbyPins.forEach((el, pid) => el.classList.toggle('is-highlighted', pid === id));
+  }
+
+  /** Brings a place into view if it is off screen. */
+  reveal(id: string) {
+    const p = this.places.get(id);
+    if (p && !this.map.getBounds().contains([p.lng, p.lat])) this.map.easeTo({ center: [p.lng, p.lat], duration: 500 });
   }
 
   /** Limits which places (other than towns and trip stops) show on the map. */
@@ -194,7 +228,7 @@ export class TripMap {
     }
 
     this.layoutLabels();
-    const pois = this.data.places.filter((p) => p.categoryId !== 'destination' && !stopIds.has(p.id) && this.filter(p));
+    const pois = this.data.places.filter((p) => p.categoryId !== 'destination' && !stopIds.has(p.id) && !this.nearbyAll.has(p.id) && this.filter(p));
     this.index.load(pois.map((p) => ({
       type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
     })));
@@ -256,16 +290,23 @@ export class TripMap {
     if (!this.loaded) return;
     this.clustered.forEach((m) => m.remove());
     this.clustered = [];
-    // Keep the route and its stops clear: no other places while a trip is previewed,
-    // and inside a trip only once zoomed in on a stop.
-    if (this.previewed || (this.focus && this.map.getZoom() < TRIP_PLACES_ZOOM)) return;
+    this.nearbyPins.clear();
     const b = this.map.getBounds();
     const zoom = Math.floor(this.map.getZoom());
     const occupied = [...this.labelBoxes];
-    const features = this.index.getClusters([b.getWest() - 1, b.getSouth() - 1, b.getEast() + 1, b.getNorth() + 1], zoom);
+    type Feature = ReturnType<typeof this.index.getClusters>[number];
+    const asFeature = (p: Place): Feature => ({ type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } });
+    // The current stop's nearby places come first and always show.
+    const nearby = this.focus ? this.nearby.map(asFeature) : [];
+    // Keep the route and its stops clear: no other places while a trip is previewed,
+    // and inside a trip only once zoomed in on a stop.
+    const others = this.previewed || (this.focus && this.map.getZoom() < TRIP_PLACES_ZOOM)
+      ? [] : this.index.getClusters([b.getWest() - 1, b.getSouth() - 1, b.getEast() + 1, b.getNorth() + 1], zoom);
+    const features = [...nearby, ...others];
     // Biggest clusters first, so they get the best spots.
     const size = (f: (typeof features)[number]) => (f.properties as { point_count?: number }).point_count ?? 1;
-    features.sort((a, c) => size(c) - size(a));
+    // (Nearby pins stay at the front.)
+    features.sort((a, c) => Number(nearby.includes(c)) - Number(nearby.includes(a)) || size(c) - size(a));
     for (const f of features) {
       const [lng, lat] = f.geometry.coordinates;
       const props = f.properties as { cluster?: boolean; cluster_id?: number; point_count?: number; id?: string };
@@ -282,7 +323,11 @@ export class TripMap {
         });
       } else {
         const place = this.places.get(props.id!)!;
-        el.className = 'poi';
+        el.className = nearby.includes(f) ? 'poi poi-nearby' : 'poi';
+        if (nearby.includes(f)) {
+          this.nearbyPins.set(place.id, el);
+          el.classList.toggle('is-highlighted', place.id === this.highlighted);
+        }
         el.innerHTML = `${pinHtml(place.categoryId)}<span class="name">${esc(place.name)}</span>`;
         el.setAttribute('aria-label', place.name);
         el.addEventListener('click', (e) => { e.stopPropagation(); this.handlers.onPlace(place.id); });
@@ -307,8 +352,8 @@ export class TripMap {
         ];
         const free = options.find(([dx, dy]) => !occupied.some((b) => overlaps(b, box(dx, dy))));
         // Nowhere free (only when zoomed far out): leave it off until the user zooms in.
-        if (!free) continue;
-        offset = free;
+        if (!free && !nearby.includes(f)) continue;
+        offset = free ?? [0, 0];
       }
       occupied.push(box(...offset));
       // Pins are anchored at their left edge so the name can open to the right on hover.

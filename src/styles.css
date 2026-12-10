@@ -192,3 +192,29 @@ html, body { margin: 0; background: var(--white); color: var(--charcoal); font-f
   .interests { left: 0; right: 40px; bottom: 8px; padding: 0 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .interests::-webkit-scrollbar { display: none; }
 }
+
+/* ---------- Nearby places under a trip stop ---------- */
+.nearby { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.nearby:empty { display: none; }
+.nearby-heading { margin: 0; font: 700 26px/1 var(--condensed); text-transform: uppercase; color: var(--charcoal); }
+.nearby-heading span { margin-left: 6px; font-size: 14px; color: var(--pounamu); letter-spacing: 0; }
+.nearby-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nearby-chip { min-height: 34px; padding: 4px 10px 4px 5px; gap: 6px; border-color: var(--light-grey); color: var(--charcoal); font-size: 16px; }
+.nearby-chip:first-child { padding: 4px 12px; }
+.nearby-chip:hover { border-color: var(--pounamu); }
+.nearby-chip[aria-pressed="true"] { background: var(--pounamu); border-color: var(--pounamu); color: var(--white); }
+.nearby-chip[aria-pressed="true"] .pin { box-shadow: 0 0 0 1.5px var(--white); }
+.nearby-list { margin: 0; padding: 0; list-style: none; }
+.nearby-list li { border-bottom: 1px solid var(--light-grey); }
+.nearby-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 4px; border: 0; background: none;
+  text-align: left; cursor: pointer;
+}
+.nearby-item:hover { background: var(--selected); }
+.nearby-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.nearby-name { font: 700 19px/1.05 var(--heavy); font-weight: 800; letter-spacing: .2px; text-transform: uppercase; color: var(--charcoal); }
+.nearby-meta { font-size: 13px; color: #6b6b6b; }
+
+/* The matching pin on the map while its row is hovered or its card is open. */
+.poi-nearby.is-highlighted { box-shadow: 0 0 0 5px var(--tiraki-ring); z-index: 20 !important; padding-right: 6px; }
+.poi-nearby.is-highlighted .name { display: inline; }
